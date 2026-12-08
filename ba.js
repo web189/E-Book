@@ -168,8 +168,8 @@
   }
   function docName(d) { return d.doc === "BTB / BKB" ? "BTB / BKB" : (d.doc || "BTB"); }
   function ph(v, label) { v = trim(v); return v ? v : "[" + label + "]"; }
-  function effTidak(d) { return trim(d.tidakSesuai) || (d.jenis === "tbg" ? dLong(d.tglDoc) : ""); }
-  function effSeharusnya(d) { return trim(d.seharusnya) || (d.jenis === "tbg" ? "TBG ulang s.d. " + dLong(d.tanggal) : ""); }
+  function effTidak(d) { return d.jenis === "tbg" ? dLong(d.tglDoc) : trim(d.tidakSesuai); }
+  function effSeharusnya(d) { return d.jenis === "tbg" ? "TBG ulang s.d. " + dLong(d.tanggal) : trim(d.seharusnya); }
   function permohonan(d) {
     if (d.jenis === "tbg") return "Membuka sistem TBG";
     return "Merubah informasi pada transaksi data " + docName(d) + " di sistem DMS — kolom (" + (d.kolom && d.kolom.length ? d.kolom.join(" / ") : "…") + "), transaksi (" + (d.transaksi && d.transaksi.length ? d.transaksi.join(" / ") : "…") + ")";
@@ -280,28 +280,67 @@
     req("kronologi", "Kronologi / alasan");
     return e;
   }
-  function inp(label, f, extra, hint) {
-    return '<label>' + label + '<input data-f="' + f + '" ' + (extra || "") + '>' + (hint ? '<small class="ba-h">' + hint + '</small>' : "") + '</label>';
+  /* ikon sebaris (gaya garis) */
+  var IC = {
+    file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h6",
+    check: "M5 12.5l4.2 4.2L19 7", eye: "M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z",
+    download: "M12 3v12 M7 10.5l5 5 5-5 M4 21h16", edit: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+    copy: "M9 9h11v11H9z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1", trash: "M3 6h18 M8 6V4h8v2 M6 6l1 14h10l1-14",
+    arrow: "M5 12h14 M13 6l6 6-6 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-4.3-4.3", plus: "M12 5v14 M5 12h14",
+    clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2", swap: "M7 7h13 M16 3l4 4-4 4 M17 17H4 M8 13l-4 4 4 4",
+    unlock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 7.5-2", upload: "M12 21V9 M7 14l5-5 5 5 M4 3h16", box: "M21 8l-9-5-9 5 9 5z M3 8v8l9 5 9-5V8 M12 13v8",
+    receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6", back: "M19 12H5 M11 6l-6 6 6 6", share: "M4 12v8h16v-8 M12 16V4 M8 8l4-4 4 4",
+    pen: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", reset: "M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7"
+  };
+  function ico(n, s) { s = s || 18; return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
+
+  /* ---------- komponen form ---------- */
+  function fld(label, f, o) {
+    o = o || {};
+    var star = o.opt ? '<i class="bf-opt">opsional</i>' : '<b class="bf-req" aria-hidden="true">*</b>';
+    var ctl = o.area ? '<textarea id="bf_' + f + '" data-f="' + f + '" rows="' + (o.rows || 3) + '" placeholder="' + esc(o.ph || "") + '"></textarea>'
+      : '<input id="bf_' + f + '" data-f="' + f + '" ' + (o.attr || "") + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : "") + '>';
+    return '<div class="bf-field' + (o.cls ? " " + o.cls : "") + '" data-field="' + f + '"' + (o.hid ? ' id="' + o.hid + '"' : "") + '><label for="bf_' + f + '">' + label + star + '</label>' + ctl +
+      (o.hint != null ? '<small class="bf-hint" data-h="' + f + '">' + o.hint + '</small>' : "") + '<em class="bf-err">' + (o.err || "Wajib diisi") + '</em></div>';
   }
-  function checks(g, list) { return '<div class="ba-chk" data-g="' + g + '">' + list.map(function (v) { return '<label><input type="checkbox" data-g="' + g + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>'; }).join("") + '</div>'; }
+  function chips(g, list) {
+    return '<div class="bf-chips">' + list.map(function (v) { return '<label class="bf-chip"><input type="checkbox" data-g="' + g + '" value="' + esc(v) + '"><span>' + ico("check", 14) + esc(v) + '</span></label>'; }).join("") + '</div>';
+  }
+  function card(n, title, sub, body, extra) {
+    return '<section class="bf-card" data-sec="' + n + '"' + (extra || "") + '><header class="bf-ch"><span class="bf-no"><b>' + n + '</b>' + ico("check", 16) + '</span><div><h3>' + title + '</h3><p>' + sub + '</p></div></header><div class="bf-cb">' + body + '</div></section>';
+  }
   function formSalah() {
-    return '<h3>1. Nomor &amp; tanggal</h3><div class="dm-two">' + inp("Tanggal BA", "tanggal", 'type="date"') + inp("Nomor urut", "urut", 'inputmode="numeric" maxlength="4" placeholder="001"', "Otomatis, bisa diubah") + '</div>' +
-      '<div class="dm-two">' + inp("Divisi", "divisi", 'maxlength="8" placeholder="GDG"') + inp("Kode depo", "kodeDepo", 'maxlength="8" placeholder="TSK"') + '</div>' +
-      '<p class="ba-no" id="baNo"></p>' +
-      '<h3>2. Data pembuat</h3><div class="dm-two">' + inp("NIK", "nik", 'inputmode="numeric" placeholder="Nomor Induk Karyawan"') + inp("Nama lengkap", "nama", 'autocomplete="off"') + '</div>' +
-      '<div class="dm-two">' + inp("Jabatan", "jabatan", 'list="baJab" placeholder="Admin Gudang / Ka. Gudang"') + inp("Kota (untuk tanda tangan)", "kota", 'placeholder="mis. Tasikmalaya"') + '</div>' +
+    return card(1, "Nomor &amp; tanggal", "Nomor BA terbentuk otomatis dan bisa diubah.",
+      '<div class="bf-grid">' + fld("Tanggal BA", "tanggal", { attr: 'type="date"', hint: "" }) + fld("Nomor urut", "urut", { attr: 'inputmode="numeric" maxlength="4"', ph: "001", hint: "Otomatis" }) +
+      fld("Divisi", "divisi", { attr: 'maxlength="8" autocapitalize="characters"', ph: "GDG", cls: "half" }) + fld("Kode depo", "kodeDepo", { attr: 'maxlength="8" autocapitalize="characters"', ph: "TSK", cls: "half" }) + '</div>' +
+      '<div class="bf-numbox"><span>Nomor BA</span><b id="baNoVal"></b></div>') +
+    card(2, "Data pembuat", "Data diri Anda. Tersimpan otomatis untuk BA berikutnya.",
+      '<div class="bf-grid">' + fld("NIK", "nik", { attr: 'inputmode="numeric" autocomplete="off"', ph: "Nomor Induk Karyawan" }) + fld("Nama lengkap", "nama", { attr: 'autocomplete="off"', ph: "Nama sesuai KTP" }) + '</div>' +
+      fld("Jabatan", "jabatan", { attr: 'list="baJab"', ph: "Pilih atau ketik jabatan", hint: '<span class="bf-quick"><button type="button" data-q="jabatan" data-v="Admin Gudang">Admin Gudang</button><button type="button" data-q="jabatan" data-v="Ka. Gudang">Ka. Gudang</button></span>' }) +
       '<datalist id="baJab"><option value="Admin Gudang"><option value="Ka. Gudang"><option value="Admin Sistem"><option value="Ka. Depo"></datalist>' +
-      inp("Depo", "depo", 'list="baDepo" placeholder="Sesuai nama depo di DMS, mis. WPS - TASIKMALAYA"') + '<datalist id="baDepo"></datalist>' +
-      '<h3>3. Jenis permohonan</h3><div class="dm-pick" id="baJenis"><button type="button" data-j="revisi"><b>Revisi data DMS</b><span>Ubah info BTB / BKB</span></button><button type="button" data-j="tbg"><b>Buka sistem TBG</b><span>TBG ulang</span></button></div>' +
-      '<div id="baRev"><label>Dokumen DMS<select data-f="doc"><option>BTB</option><option>BKB</option><option>BTB / BKB</option></select></label>' +
-      '<div class="ba-lab">Kolom yang diubah</div>' + checks("kolom", KOLOM) + '<div class="ba-lab">Transaksi</div>' + checks("transaksi", TRANS) + '</div>' +
-      '<h3>4. Rincian data transaksi</h3>' +
-      inp('<span id="baLId">No. ID BTB</span>', "noId", 'placeholder="Isi ID saja, tanpa tambahan karakter"') +
-      inp('<span id="baLTgl">Tanggal BTB</span>', "tglDoc", 'type="date"', "Sesuai tanggal penginputan di DMS") +
-      '<label>Informasi ketidaksesuaian<textarea data-f="tidakSesuai" rows="2" placeholder="Data yang tercatat salah di DMS"></textarea><small class="ba-h" id="baHTidak"></small></label>' +
-      '<label>Informasi seharusnya<textarea data-f="seharusnya" rows="2" placeholder="Data/nomor yang benar, tanpa tambahan karakter"></textarea><small class="ba-h" id="baHSeh"></small></label>' +
-      '<label>Kronologi / alasan revisi<textarea data-f="kronologi" rows="5" placeholder="Jelaskan kronologi kejadian dan alasan revisi secara jelas dan mudah dipahami"></textarea></label>' +
-      '<p class="ba-note">Kolom tanda tangan "Mengetahui" dicetak kosong. Nama penanda tangan ditulis manual setelah dicetak.</p>';
+      '<div class="bf-grid">' + fld("Depo", "depo", { attr: 'list="baDepo"', ph: "Sesuai nama depo di DMS", hint: "Contoh: WPS - TASIKMALAYA" }) + fld("Kota (untuk tanda tangan)", "kota", { ph: "mis. Tasikmalaya" }) + '</div><datalist id="baDepo"></datalist>') +
+    card(3, "Jenis permohonan", "Pilih salah satu.",
+      '<div class="bf-jenis" id="baJenis"><button type="button" data-j="revisi">' + ico("swap", 22) + '<b>Revisi data DMS</b><span>Ubah informasi BTB / BKB yang salah input</span></button><button type="button" data-j="tbg">' + ico("unlock", 22) + '<b>Buka sistem TBG</b><span>Minta TBG dibuka untuk TBG ulang</span></button></div>' +
+      '<div id="baRev"><div class="bf-field"><label>Dokumen DMS<b class="bf-req">*</b></label><div class="bf-seg" id="baDoc"><button type="button" data-v="BTB">BTB</button><button type="button" data-v="BKB">BKB</button><button type="button" data-v="BTB / BKB">BTB &amp; BKB</button></div></div>' +
+      '<div class="bf-field" data-field="kolom"><label>Kolom yang diubah<b class="bf-req">*</b><i class="bf-opt">boleh lebih dari satu</i></label>' + chips("kolom", KOLOM) + '<em class="bf-err">Pilih minimal satu kolom</em></div>' +
+      '<div class="bf-field" data-field="transaksi"><label>Jenis transaksi<b class="bf-req">*</b><i class="bf-opt">boleh lebih dari satu</i></label>' + chips("transaksi", TRANS) + '<em class="bf-err">Pilih minimal satu transaksi</em></div></div>') +
+    card(4, "Rincian data transaksi", "Isi persis seperti yang tercatat di DMS, tanpa tambahan karakter.",
+      '<div class="bf-grid">' + fld('<span id="baLId">No. ID BTB</span>', "noId", { attr: 'autocomplete="off"', ph: "Hanya ID, tanpa tambahan karakter" }) + fld('<span id="baLTgl">Tanggal BTB</span>', "tglDoc", { attr: 'type="date"', hint: "" }) + '</div>' +
+      '<div id="baTbgTip" class="bf-tip" hidden></div>' +
+      '<div id="baMis">' + fld("Informasi ketidaksesuaian", "tidakSesuai", { area: 1, rows: 2, ph: "Data yang tercatat salah di DMS" }) + fld("Informasi seharusnya", "seharusnya", { area: 1, rows: 2, ph: "Data / nomor yang benar" }) + '</div>' +
+      fld("Kronologi / alasan revisi", "kronologi", { area: 1, rows: 5, ph: "Ceritakan singkat: apa yang terjadi, kapan, dan kenapa data perlu diubah.", hint: "Tulis jelas dan mudah dipahami." })) +
+    '<details class="bf-card bf-more"><summary><span class="bf-no"><b>+</b></span><div><h3>Kop surat <i class="bf-opt">opsional</i></h3><p>Alamat depo dan logo perusahaan.</p></div></summary><div class="bf-cb">' +
+      fld("Alamat depo / cabang", "alamat", { area: 1, rows: 2, opt: 1, ph: "Dicetak di bawah nama perusahaan" }) +
+      '<div class="bf-logo"><img id="baLogoImg" alt="Logo" width="64" height="64"><div><div class="bf-btnrow"><button type="button" class="ba-btn sm" data-do="logopick">' + ico("upload", 16) + '<span>Ganti logo</span></button><button type="button" class="ba-btn sm ghost" data-do="logoreset">Logo bawaan</button></div><small class="bf-hint">Disimpan di perangkat ini, dipakai untuk semua BA.</small><input type="file" id="baLogoFile" accept="image/*" hidden></div></div></div></details>' +
+    '<p class="bf-sign">' + ico("pen", 16) + 'Kolom tanda tangan &ldquo;Mengetahui&rdquo; dicetak kosong. Nama penanda tangan ditulis manual setelah dicetak.</p>';
+  }
+  function progressSalah(d) {
+    var tbg = d.jenis === "tbg", S = [["tanggal", "urut", "divisi", "kodeDepo"], ["nik", "nama", "jabatan", "depo", "kota"], tbg ? [] : ["@kolom", "@transaksi"], ["noId", "tglDoc", "kronologi"].concat(tbg ? [] : ["tidakSesuai", "seharusnya"])];
+    var done = 0, total = 0, secs = S.map(function (list) {
+      var ok = true; list.forEach(function (f) { var v = f.charAt(0) === "@" ? (d[f.slice(1)] || []).length > 0 : !!trim(d[f]); total++; if (v) done++; else ok = false; });
+      return ok;
+    });
+    return { done: done, total: total, secs: secs };
   }
   function defaultsSalah(prof) {
     var p = prof || {};
@@ -316,12 +355,12 @@
   var TYPES = [{
     id: "salah-input-dms", title: "BA Salah Input DMS", short: "Revisi data BTB/BKB atau buka sistem TBG",
     desc: "Pengajuan perubahan informasi transaksi BTB / BKB di DMS (Keterangan, Reff, ID Lokasi) atau pembukaan sistem TBG, lengkap dengan kolom tanda tangan Mengetahui.",
-    defaults: defaultsSalah, sample: SAMPLE, formHtml: formSalah, validate: validateSalah, layout: layoutSalah, nomor: nomorOf,
+    defaults: defaultsSalah, progress: progressSalah, ic: "swap", sample: SAMPLE, formHtml: formSalah, validate: validateSalah, layout: layoutSalah, nomor: nomorOf,
     summary: function (d) { return (d.jenis === "tbg" ? "Buka TBG" : "Revisi " + docName(d)) + " • " + (trim(d.noId) || "-"); }
   }];
-  function soon(id, title, desc) { return { id: id, title: title, desc: desc, soon: true, summary: function () { return ""; }, nomor: function () { return ""; } }; }
-  TYPES.push(soon("ba-invoice-hgs", "BA Invoice HGS", "Berita Acara terkait invoice HGS. Format dan form isian menyusul."));
-  TYPES.push(soon("ba-kurang-muatan", "BA Kurang Muatan", "Berita Acara untuk kekurangan muatan barang. Format dan form isian menyusul."));
+  function soon(id, title, desc, ic) { return { id: id, title: title, desc: desc, ic: ic, soon: true, summary: function () { return ""; }, nomor: function () { return ""; } }; }
+  TYPES.push(soon("ba-invoice-hgs", "BA Invoice HGS", "Berita Acara terkait invoice HGS. Format dan form isian menyusul.", "receipt"));
+  TYPES.push(soon("ba-kurang-muatan", "BA Kurang Muatan", "Berita Acara untuk kekurangan muatan barang. Format dan form isian menyusul.", "box"));
   function typeOf(id) { var i; for (i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
 
   /* ---------- riwayat ---------- */
@@ -339,17 +378,41 @@
 
   /* ---------- halaman ---------- */
   var root, st = {};
-  function head(tab) {
+  function topnav(tab) {
     var n = hist().length;
-    return '<div class="dm-head"><h1>BA &mdash; Berita Acara</h1><p>Kumpulan Berita Acara. Pilih jenis BA, isi datanya, lalu unduh hasilnya sebagai PDF. BA yang sudah selesai tersimpan di Riwayat.</p></div>' +
-      '<div class="ba-tabs"><a href="#/ba"' + (tab === "home" ? ' class="on"' : "") + '>Buat BA</a><a href="#/ba/riwayat"' + (tab === "riwayat" ? ' class="on"' : "") + '>Riwayat' + (n ? ' <i>' + n + '</i>' : "") + '</a></div>';
+    return '<nav class="ba-nav" aria-label="Menu BA"><a href="#/ba"' + (tab === "home" ? ' class="on" aria-current="page"' : "") + '>' + ico("plus", 16) + '<span>Buat BA</span></a><a href="#/ba/riwayat"' + (tab === "riwayat" ? ' class="on" aria-current="page"' : "") + '>' + ico("clock", 16) + '<span>Riwayat</span>' + (n ? '<i>' + n + '</i>' : "") + '</a></nav>';
+  }
+  function fmtStamp(ms) { var d = new Date(ms); return two(d.getDate()) + " " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getFullYear() + ", " + two(d.getHours()) + ":" + two(d.getMinutes()); }
+  function itemHtml(e) {
+    var t = typeOf(e.jenis), x = e.data || {};
+    return '<article class="ba-item" data-id="' + e.id + '"><span class="ba-it-ic">' + ico(t && t.ic ? t.ic : "file", 20) + '</span><div class="ba-it-main"><div class="ba-it-top"><b>' + esc(e.nomor) + '</b><span class="ba-chip">Selesai</span></div>' +
+      '<div class="ba-it-t">' + esc(t ? t.title : e.jenis) + (t && t.summary(x) ? ' &middot; ' + esc(t.summary(x)) : "") + '</div><div class="ba-it-s">' + esc(x.depo || "") + ' &middot; ' + esc(x.nama || "") + ' &middot; ' + fmtStamp(e.createdAt) + '</div></div>' +
+      '<div class="ba-it-a"><button type="button" class="ba-btn pri sm" data-a="dl">' + ico("download", 16) + '<span>Unduh PDF</span></button><button type="button" class="ba-btn sm" data-a="view">' + ico("eye", 16) + '<span>Lihat</span></button><button type="button" class="ba-btn sm ghost" data-a="edit">' + ico("edit", 16) + '<span>Ubah</span></button><button type="button" class="ba-btn sm ghost" data-a="dup">' + ico("copy", 16) + '<span>Duplikat</span></button><button type="button" class="ba-btn sm ghost danger" data-a="del">' + ico("trash", 16) + '<span>Hapus</span></button></div></article>';
+  }
+  function bindItems(box, after) {
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-a]"); if (!b) return;
+      var id = b.closest(".ba-item").getAttribute("data-id"), e = null; hist().forEach(function (x) { if (x.id === id) e = x; }); if (!e) return;
+      var t = typeOf(e.jenis), a = b.getAttribute("data-a");
+      if (a === "dl") download(makePdf(t, e.data), fname(t, e.data));
+      else if (a === "view") openView(t, e);
+      else if (a === "edit") location.hash = "#/ba/ubah/" + id;
+      else if (a === "dup") { var d = clone(e.data); d.tanggal = iso(new Date()); d.urutManual = false; d.urut = ""; d.urut = nextUrut(t, d); lsSet(K_DRAFT + t.id, d); location.hash = "#/ba/baru/" + t.id; }
+      else if (a === "del" && window.confirm("Hapus BA " + e.nomor + " dari riwayat? Tindakan ini tidak bisa dibatalkan.")) { lsSet(K_HIST, hist().filter(function (x) { return x.id !== id; })); after(); }
+    });
   }
   function renderHome(el) {
-    el.innerHTML = '<section class="dm-page">' + head("home") + '<h2 class="ba-sec">Pilih jenis BA</h2><div class="ba-types">' +
-      TYPES.map(function (t) {
-        if (t.soon) return '<div class="ba-type is-soon" aria-disabled="true"><span class="ba-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><b>' + esc(t.title) + '</b><span>' + esc(t.desc) + '</span><em>Segera hadir</em></div>';
-        return '<a class="ba-type" href="#/ba/baru/' + t.id + '"><span class="ba-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><b>' + esc(t.title) + '</b><span>' + esc(t.desc) + '</span><em>Mulai isi &rarr;</em></a>';
-      }).join("") + '</div><p class="ba-note">Format dan form isian jenis BA yang bertanda \u201CSegera hadir\u201D akan ditambahkan bertahap.</p></section>';
+    var all = hist().sort(function (a, b) { return b.createdAt - a.createdAt; }), rec = all.slice(0, 3), live = TYPES.filter(function (t) { return !t.soon; }).length;
+    el.innerHTML = '<section class="ba-page"><div class="ba-hero"><div><span class="ba-eyebrow">Modul Administrasi</span><h1>Berita Acara</h1><p>Pilih jenis BA, isi datanya, lalu unduh PDF siap cetak. BA yang sudah selesai tersimpan di Riwayat.</p></div>' +
+      '<div class="ba-stats"><div><b>' + all.length + '</b><span>BA selesai</span></div><div><b>' + live + '</b><span>Jenis aktif</span></div></div></div>' + topnav("home") +
+      '<h2 class="ba-h2">Pilih jenis BA</h2><div class="ba-types">' + TYPES.map(function (t) {
+        var inner = '<span class="ba-ico">' + ico(t.ic || "file", 24) + '</span><b>' + esc(t.title) + '</b><span class="ba-desc">' + esc(t.desc) + '</span>';
+        return t.soon ? '<div class="ba-type is-soon" aria-disabled="true">' + inner + '<em class="ba-go soon">Segera hadir</em></div>'
+          : '<a class="ba-type" href="#/ba/baru/' + t.id + '">' + inner + '<em class="ba-go">Mulai isi ' + ico("arrow", 16) + '</em></a>';
+      }).join("") + '</div>' +
+      (rec.length ? '<div class="ba-rec-hd"><h2 class="ba-h2">Terakhir dibuat</h2><a href="#/ba/riwayat">Lihat semua ' + ico("arrow", 14) + '</a></div><div class="ba-list" id="baRec">' + rec.map(itemHtml).join("") + '</div>' : "") +
+      '<p class="ba-note">Jenis BA yang bertanda &ldquo;Segera hadir&rdquo; akan ditambahkan bertahap.</p></section>';
+    var r = el.querySelector("#baRec"); if (r) bindItems(r, function () { renderHome(el); });
   }
 
   function renderForm(el, typeId, editId) {
@@ -364,22 +427,21 @@
       d = ext(t.defaults(prof), lsGet(K_DRAFT + t.id, {}));
       if (!d.urut) d.urut = nextUrut(t, d);
     }
-    st = { t: t, d: d, editId: editId || null, timer: 0 };
+    st = { t: t, d: d, editId: editId || null, timer: 0, showErr: false };
     var depos = {}; hist().forEach(function (e) { if (e.data && e.data.depo) depos[e.data.depo] = 1; }); if (prof.depo) depos[prof.depo] = 1;
-    el.innerHTML = '<section class="dm-page">' + head(editId ? "riwayat" : "home") +
-      '<p class="ba-crumb"><a href="#/ba' + (editId ? "/riwayat" : "") + '">&larr; ' + (editId ? "Kembali ke Riwayat" : "Semua jenis BA") + '</a></p>' +
-      '<div class="dm-grid"><div class="dm-card ba-form"><div class="sm-bar"><h2>' + esc(t.title) + (editId ? " <small>(ubah)</small>" : "") + '</h2><button type="button" class="dm-btn dm-ghost" id="baSample">Isi contoh</button></div>' +
-      '<div id="baMsg" class="ba-msg" role="status" aria-live="polite" hidden></div>' +
-      '<div id="baForm">' + t.formHtml() + '</div>' +
-      '<details class="dm-set"><summary>Kop surat (alamat &amp; logo)</summary>' +
-      '<label>Alamat depo / cabang<textarea data-f="alamat" rows="2" placeholder="Dicetak di bawah nama perusahaan. Kosongkan bila tidak perlu."></textarea></label>' +
-      '<div class="ba-logo"><img id="baLogoImg" alt="Logo" width="56" height="56"><div><button type="button" class="dm-btn dm-ghost" id="baLogoPick">Ganti logo</button> <button type="button" class="dm-btn dm-ghost" id="baLogoReset">Logo bawaan</button><input type="file" id="baLogoFile" accept="image/*" hidden><small class="ba-h">Logo disimpan di perangkat ini dan dipakai untuk semua BA.</small></div></div></details>' +
-      '<button type="button" class="dm-btn dm-primary" id="baDone">' + (editId ? "Simpan perubahan &amp; unduh PDF" : "Selesai &amp; unduh PDF") + '</button>' +
-      '<div class="dm-actions"><button type="button" class="dm-btn dm-ghost" id="baClr">Kosongkan form</button>' + '<button type="button" class="dm-btn dm-test" id="baShare" hidden>Bagikan PDF</button></div></div>' +
-      '<div class="dm-card ba-stick"><div class="sm-bar"><h2>Pratinjau PDF <small id="baPg"></small></h2></div><div class="ba-pages" id="baPages"></div><p class="dm-hint">Pratinjau memakai tata letak yang sama dengan file PDF.</p></div></div></section>';
+    var doneLbl = editId ? "Simpan perubahan &amp; unduh PDF" : "Selesai &amp; unduh PDF";
+    el.innerHTML = '<section class="ba-page ba-formpage">' + topnav(editId ? "riwayat" : "home") +
+      '<div class="ba-top"><div><a class="ba-back" href="#/ba' + (editId ? "/riwayat" : "") + '">' + ico("back", 16) + (editId ? "Riwayat" : "Semua jenis BA") + '</a><h1>' + esc(t.title) + (editId ? ' <small>mode ubah</small>' : "") + '</h1></div>' +
+      '<div class="ba-top-a"><button type="button" class="ba-btn sm ghost" data-do="sample">Isi contoh</button><button type="button" class="ba-btn sm ghost" data-do="clear">' + ico("reset", 15) + '<span>Kosongkan</span></button></div></div>' +
+      '<div class="ba-prog" aria-live="polite"><div class="ba-pbar"><i id="baPbar"></i></div><span id="baPtxt"></span></div>' +
+      '<div class="ba-tabsw" role="tablist"><button type="button" role="tab" data-pane="form" class="on">' + ico("edit", 16) + 'Isi form</button><button type="button" role="tab" data-pane="prev">' + ico("file", 16) + 'Pratinjau PDF</button></div>' +
+      '<div class="ba-split" data-pane="form"><div class="ba-formcol"><div id="baMsg" class="ba-msg" role="status" aria-live="polite" hidden></div>' + t.formHtml() +
+      '<div class="bf-actions"><button type="button" class="ba-btn pri lg" data-do="done">' + ico("download", 18) + '<span>' + doneLbl + '</span></button><button type="button" class="ba-btn lg" data-do="share" id="baShare" hidden>' + ico("share", 18) + '<span>Bagikan</span></button></div></div>' +
+      '<aside class="ba-prevcol"><div class="ba-prevcard"><div class="ba-prevhd"><b>Pratinjau PDF</b><span id="baPg"></span></div><div class="ba-pages" id="baPages"></div><p class="bf-hint">Sama persis dengan file PDF yang diunduh.</p></div></aside></div>' +
+      '<div class="bf-bar"><div class="bf-bar-i"><b id="baBarTxt"></b><span>isian wajib</span></div><button type="button" class="ba-btn pri" data-do="done">' + ico("download", 18) + '<span>Unduh PDF</span></button></div></section>';
     root = el;
-    var dl = el.querySelector("#baDepo"); dl.innerHTML = Object.keys(depos).map(function (k) { return '<option value="' + esc(k) + '">'; }).join("");
-    fillForm(el, d, true); sync(el);
+    el.querySelector("#baDepo").innerHTML = Object.keys(depos).map(function (k) { return '<option value="' + esc(k) + '">'; }).join("");
+    fillForm(el, d); sync(el);
     if (editId) st.saved = true;
     try { var tf = new File([""], "a.pdf", { type: "application/pdf" }); if (navigator.canShare && navigator.canShare({ files: [tf] })) el.querySelector("#baShare").hidden = false; } catch (x) {}
     bindForm(el);
@@ -390,32 +452,54 @@
     [].forEach.call(el.querySelectorAll('input[type="checkbox"][data-g]'), function (n) { n.checked = has(d[n.getAttribute("data-g")] || [], n.value); });
     el.querySelector("#baLogoImg").src = "data:image/jpeg;base64," + getLogo().b64;
   }
-  /* label dinamis, bagian yang tampil, nomor, pratinjau */
+  function setText(el, sel, v) { var n = el.querySelector(sel); if (n) n.textContent = v; }
   function sync(el) {
-    var d = st.d, tbg = d.jenis === "tbg", dn = docName(d);
-    [].forEach.call(el.querySelectorAll("#baJenis button"), function (b) { b.classList.toggle("on", b.getAttribute("data-j") === d.jenis); });
-    el.querySelector("#baRev").hidden = tbg;
-    el.querySelector("#baLId").textContent = tbg ? "No. ID TBG" : "No. ID " + dn;
-    el.querySelector("#baLTgl").textContent = tbg ? "Tanggal TBG" : "Tanggal " + dn;
-    el.querySelector("#baHTidak").textContent = tbg ? "Kosongkan: otomatis diisi tanggal TBG yang dibuka (" + (dLong(d.tglDoc) || "…") + ")" : "";
-    el.querySelector("#baHSeh").textContent = tbg ? "Kosongkan: otomatis “TBG ulang s.d. " + (dLong(d.tanggal) || "…") + "”" : "";
-    el.querySelector("#baNo").innerHTML = "Nomor: <b>" + esc(st.t.nomor(d)) + "</b>";
-    var ta = el.querySelector('[data-f="tidakSesuai"]'), tb = el.querySelector('[data-f="seharusnya"]');
-    ta.placeholder = tbg ? effTidak(d) || "Tanggal TBG yang dibuka" : "Data yang tercatat salah di DMS";
-    tb.placeholder = tbg ? effSeharusnya(d) : "Data/nomor yang benar, tanpa tambahan karakter";
+    var d = st.d, tbg = d.jenis === "tbg", dn = docName(d), pr = st.t.progress(d);
+    [].forEach.call(el.querySelectorAll("#baJenis button"), function (b) { var on = b.getAttribute("data-j") === d.jenis; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    [].forEach.call(el.querySelectorAll("#baDoc button"), function (b) { var on = b.getAttribute("data-v") === d.doc; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    el.querySelector("#baRev").hidden = tbg; el.querySelector("#baMis").hidden = tbg;
+    setText(el, "#baLId", tbg ? "No. ID TBG" : "No. ID " + dn); setText(el, "#baLTgl", tbg ? "Tanggal TBG" : "Tanggal " + dn);
+    var tip = el.querySelector("#baTbgTip"); tip.hidden = !tbg;
+    if (tbg) tip.innerHTML = '<b>Terisi otomatis saat dicetak</b><br>Informasi ketidaksesuaian: <em>' + esc(effTidak(d) || "…") + '</em><br>Informasi seharusnya: <em>' + esc(effSeharusnya(d)) + '</em>';
+    setText(el, '[data-h="tanggal"]', dDay(d.tanggal)); setText(el, '[data-h="tglDoc"]', d.tglDoc ? dDay(d.tglDoc) : "Sesuai tanggal penginputan di DMS");
+    setText(el, "#baNoVal", st.t.nomor(d));
+    [].forEach.call(el.querySelectorAll(".bf-card[data-sec]"), function (c) { c.classList.toggle("done", !!pr.secs[+c.getAttribute("data-sec") - 1]); });
+    var pct = pr.total ? Math.round(pr.done * 100 / pr.total) : 100;
+    el.querySelector("#baPbar").style.width = pct + "%"; el.querySelector("#baPbar").parentNode.classList.toggle("full", pct === 100);
+    setText(el, "#baPtxt", pr.done + " dari " + pr.total + " isian wajib terisi"); setText(el, "#baBarTxt", pr.done + "/" + pr.total);
+    if (st.showErr) markInvalid(el);
     repaint(el);
   }
   function repaint(el) {
     clearTimeout(st.timer);
     st.timer = setTimeout(function () {
-      if (!root || !root.contains(el.querySelector("#baPages"))) return;
+      var box = el.querySelector("#baPages"); if (!box || !root || !root.contains(box)) return;
       var doc = st.t.layout(st.d, getLogo());
-      showPages(el.querySelector("#baPages"), doc, getLogo(), function () { repaint(el); });
-      el.querySelector("#baPg").textContent = doc.pages.length + " halaman";
+      showPages(box, doc, getLogo(), function () { repaint(el); });
+      setText(el, "#baPg", doc.pages.length + " halaman");
     }, 70);
   }
   function saveDraft() { if (!st.editId && !st.saved) lsSet(K_DRAFT + st.t.id, st.d); }
-  function msg(el, html, kind) { var m = el.querySelector("#baMsg"); m.className = "ba-msg " + (kind || "ok"); m.innerHTML = html; m.hidden = !html; }
+  function msg(el, html, kind) { var m = el.querySelector("#baMsg"); if (!m) return; m.className = "ba-msg " + (kind || "ok"); m.innerHTML = html; m.hidden = !html; }
+  function markInvalid(el) {
+    var errs = st.t.validate(st.d), bad = {}; errs.forEach(function (e) { bad[e.f] = 1; });
+    [].forEach.call(el.querySelectorAll(".bf-field[data-field]"), function (n) { n.classList.toggle("invalid", !!(st.showErr && bad[n.getAttribute("data-field")])); });
+    return errs;
+  }
+  function showPane(el, p) {
+    var sp = el.querySelector(".ba-split"); sp.setAttribute("data-pane", p);
+    [].forEach.call(el.querySelectorAll(".ba-tabsw button"), function (b) { var on = b.getAttribute("data-pane") === p; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+    if (p === "prev") { repaint(el); window.scrollTo(0, 0); }
+  }
+  function showErrors(el, errs) {
+    st.showErr = true; markInvalid(el); showPane(el, "form");
+    msg(el, "<b>" + errs.length + " isian wajib belum lengkap.</b> Bagian yang kurang ditandai merah.", "err");
+    setTimeout(function () {
+      var n = el.querySelector(".bf-field.invalid"); if (!n) return;
+      if (n.scrollIntoView) n.scrollIntoView({ block: "center", behavior: "smooth" });
+      var i = n.querySelector("input,textarea"); if (i && i.type !== "checkbox") i.focus({ preventScroll: true });
+    }, 30);
+  }
 
   function bindForm(el) {
     var d = st.d;
@@ -429,27 +513,29 @@
       st.saved = false; saveDraft(); sync(el);
     });
     el.addEventListener("change", function (e) {
-      var n = e.target, g = n.getAttribute && n.getAttribute("data-g"), f = n.getAttribute && n.getAttribute("data-f");
+      var n = e.target, g = n.getAttribute && n.getAttribute("data-g");
       if (g && n.type === "checkbox") { d[g] = [].map.call(el.querySelectorAll('input[data-g="' + g + '"]:checked'), function (x) { return x.value; }); st.saved = false; saveDraft(); sync(el); }
-      else if (f === "doc") { d.doc = n.value; st.saved = false; saveDraft(); sync(el); }
     });
     el.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
-      var j = b.getAttribute("data-j");
+      var j = b.getAttribute("data-j"), pane = b.getAttribute("data-pane"), q = b.getAttribute("data-q"), act = b.getAttribute("data-do");
       if (j) { d.jenis = j; st.saved = false; saveDraft(); sync(el); return; }
-      if (b.id === "baSample") { var s = clone(st.t.sample); s.alamat = d.alamat; st.d = d = s; fillForm(el, d); saveDraft(); msg(el, "Contoh terisi. Ganti dengan data Anda sendiri.", "ok"); sync(el); }
-      else if (b.id === "baClr") {
+      if (pane) { showPane(el, pane); return; }
+      if (b.parentNode && b.parentNode.id === "baDoc") { d.doc = b.getAttribute("data-v"); st.saved = false; saveDraft(); sync(el); return; }
+      if (q) { d[q] = b.getAttribute("data-v"); el.querySelector('[data-f="' + q + '"]').value = d[q]; st.saved = false; saveDraft(); sync(el); return; }
+      if (act === "sample") { var s = clone(st.t.sample); s.alamat = d.alamat; st.d = d = s; fillForm(el, d); saveDraft(); msg(el, "Contoh terisi. Ganti dengan data Anda sendiri.", "ok"); sync(el); }
+      else if (act === "clear") {
         if (!window.confirm("Kosongkan seluruh isian form ini?")) return;
-        var al = d.alamat; st.d = d = ext(st.t.defaults(lsGet(K_PROF, {})), { alamat: al }); d.urut = nextUrut(st.t, d); st.editId = null; st.saved = false; lsDel(K_DRAFT + st.t.id); fillForm(el, d); msg(el, "", ""); sync(el);
+        var al = d.alamat; st.d = d = ext(st.t.defaults(lsGet(K_PROF, {})), { alamat: al }); d.urut = nextUrut(st.t, d); st.editId = null; st.saved = false; st.showErr = false; lsDel(K_DRAFT + st.t.id); fillForm(el, d); msg(el, "", ""); sync(el);
       }
-      else if (b.id === "baDone") finish(el);
-      else if (b.id === "baShare") {
+      else if (act === "done") finish(el);
+      else if (act === "share") {
         var errs = st.t.validate(d); if (errs.length) { showErrors(el, errs); return; }
         var f = new File([makePdf(st.t, d)], fname(st.t, d), { type: "application/pdf" });
         navigator.share({ files: [f], title: st.t.title }).catch(function () {});
       }
-      else if (b.id === "baLogoPick") el.querySelector("#baLogoFile").click();
-      else if (b.id === "baLogoReset") { lsDel(K_LOGO); fillForm(el, d); sync(el); }
+      else if (act === "logopick") el.querySelector("#baLogoFile").click();
+      else if (act === "logoreset") { lsDel(K_LOGO); fillForm(el, d); sync(el); }
     });
     el.querySelector("#baLogoFile").addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
@@ -469,12 +555,6 @@
       fr.readAsDataURL(f); e.target.value = "";
     });
   }
-  function showErrors(el, errs) {
-    msg(el, "<b>Lengkapi dulu:</b><ul>" + errs.map(function (x) { return "<li>" + esc(x.m) + "</li>"; }).join("") + "</ul>", "err");
-    var first = errs[0], n = el.querySelector('[data-f="' + first.f + '"]') || el.querySelector('[data-g="' + first.f + '"]');
-    if (n && n.scrollIntoView) n.scrollIntoView({ block: "center", behavior: "smooth" });
-    if (n && n.focus && n.tagName !== "DIV") n.focus({ preventScroll: true });
-  }
   function finish(el) {
     var t = st.t, d = st.d, errs = t.validate(d);
     if (errs.length) { showErrors(el, errs); return; }
@@ -486,20 +566,23 @@
     var ok = lsSet(K_HIST, list);
     lsSet(K_PROF, { divisi: d.divisi, kodeDepo: d.kodeDepo, nik: d.nik, nama: d.nama, jabatan: d.jabatan, depo: d.depo, kota: d.kota, alamat: d.alamat });
     download(makePdf(t, d), fname(t, d));
-    st.editId = e.id; st.saved = true; lsDel(K_DRAFT + t.id);
-    msg(el, ok ? "<b>Selesai.</b> PDF diunduh dan BA <b>" + esc(e.nomor) + "</b> tersimpan di <a href=\"#/ba/riwayat\">Riwayat</a>. &nbsp;<a href=\"#/ba/baru/" + t.id + "\" id=\"baNew\">+ Buat BA baru</a>" : "PDF diunduh, tetapi riwayat <b>gagal disimpan</b> (penyimpanan browser penuh). Ekspor/hapus riwayat lama.", ok ? "ok" : "err");
+    st.editId = e.id; st.saved = true; st.showErr = false; lsDel(K_DRAFT + t.id); markInvalid(el);
+    msg(el, ok ? "<b>Selesai.</b> PDF diunduh dan BA <b>" + esc(e.nomor) + "</b> tersimpan di <a href=\"#/ba/riwayat\">Riwayat</a>. <a href=\"#/ba/baru/" + t.id + "\" id=\"baNew\">+ Buat BA baru</a>" : "PDF diunduh, tetapi riwayat <b>gagal disimpan</b> (penyimpanan browser penuh). Ekspor atau hapus riwayat lama.", ok ? "ok" : "err");
     var nb = el.querySelector("#baNew"); if (nb) nb.addEventListener("click", function (ev) { ev.preventDefault(); st.saved = true; location.hash = "#/ba"; setTimeout(function () { location.hash = "#/ba/baru/" + t.id; }, 0); });
-    el.querySelector("#baDone").innerHTML = "Simpan perubahan &amp; unduh PDF";
+    [].forEach.call(el.querySelectorAll('[data-do="done"] span'), function (s) { if (s.textContent.length > 12) s.textContent = "Simpan perubahan & unduh PDF"; });
+    showPane(el, "form"); var m = el.querySelector("#baMsg"); if (m && m.scrollIntoView) m.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   /* ---------- riwayat ---------- */
   function renderHist(el) {
     st = { q: "", jenis: "" };
-    el.innerHTML = '<section class="dm-page">' + head("riwayat") +
-      '<div class="dm-card"><div class="ba-tools"><input type="search" id="bhQ" placeholder="Cari nomor, depo, nama, atau ID transaksi…" aria-label="Cari riwayat"><select id="bhJ" aria-label="Jenis BA"><option value="">Semua jenis</option>' + TYPES.filter(function (t) { return !t.soon; }).map(function (t) { return '<option value="' + t.id + '">' + esc(t.title) + '</option>'; }).join("") + '</select>' +
-      '<button type="button" class="dm-btn dm-ghost" id="bhExp">Ekspor cadangan</button><button type="button" class="dm-btn dm-ghost" id="bhImp">Impor cadangan</button><input type="file" id="bhFile" accept=".json,application/json" hidden></div>' +
-      '<div id="baMsg" class="ba-msg" role="status" aria-live="polite" hidden></div><div id="bhList"></div>' +
-      '<p class="dm-hint">Riwayat tersimpan di browser perangkat ini (tidak otomatis muncul di perangkat lain). Gunakan Ekspor/Impor cadangan untuk memindahkannya.</p></div></section>';
+    var liveTypes = TYPES.filter(function (t) { return !t.soon; });
+    el.innerHTML = '<section class="ba-page"><div class="ba-hero slim"><div><span class="ba-eyebrow">Riwayat</span><h1>BA yang sudah selesai</h1><p>Cari, lihat, unduh ulang, ubah, atau duplikat BA sebagai dasar BA baru.</p></div></div>' + topnav("riwayat") +
+      '<div class="ba-tools"><label class="ba-search">' + ico("search", 18) + '<input type="search" id="bhQ" placeholder="Cari nomor, depo, nama, atau ID transaksi" aria-label="Cari riwayat"></label>' +
+      (liveTypes.length > 1 ? '<select id="bhJ" aria-label="Jenis BA"><option value="">Semua jenis</option>' + liveTypes.map(function (t) { return '<option value="' + t.id + '">' + esc(t.title) + '</option>'; }).join("") + '</select>' : "") +
+      '<button type="button" class="ba-btn sm" id="bhExp">' + ico("download", 16) + '<span>Ekspor</span></button><button type="button" class="ba-btn sm" id="bhImp">' + ico("upload", 16) + '<span>Impor</span></button><input type="file" id="bhFile" accept=".json,application/json" hidden></div>' +
+      '<div id="baMsg" class="ba-msg" role="status" aria-live="polite" hidden></div><div class="ba-list" id="bhList"></div>' +
+      '<p class="ba-note">Riwayat tersimpan di browser perangkat ini dan tidak otomatis muncul di perangkat lain. Pakai Ekspor / Impor untuk memindahkannya.</p></section>';
     root = el;
     function list() {
       var q = st.q.toLowerCase(), h = hist().filter(function (e) {
@@ -508,16 +591,13 @@
         return [e.nomor, x.depo, x.nama, x.noId, x.nik, x.kronologi].join(" ").toLowerCase().indexOf(q) > -1;
       }).sort(function (a, b) { return b.createdAt - a.createdAt; });
       var box = el.querySelector("#bhList");
-      if (!h.length) { box.innerHTML = '<p class="sm-empty">' + (hist().length ? "Tidak ada BA yang cocok." : "Belum ada BA yang selesai. BA yang sudah dibuat akan muncul di sini.") + '</p>'; return; }
-      box.innerHTML = h.map(function (e) {
-        var t = typeOf(e.jenis), x = e.data || {}, dt = new Date(e.createdAt);
-        return '<div class="ba-item" data-id="' + e.id + '"><div class="ba-it-main"><b>' + esc(e.nomor) + '</b><span class="ba-chip">Selesai</span><div class="ba-it-t">' + esc(t ? t.title : e.jenis) + ' &bull; ' + esc(t ? t.summary(x) : "") + '</div><div class="ba-it-s">' + esc(x.depo || "") + ' &bull; ' + esc(x.nama || "") + ' &bull; dibuat ' + two(dt.getDate()) + " " + MONTHS[dt.getMonth()].slice(0, 3) + " " + dt.getFullYear() + " " + two(dt.getHours()) + ":" + two(dt.getMinutes()) + '</div></div>' +
-          '<div class="ba-it-a"><button type="button" class="dm-btn" data-a="view">Lihat</button><button type="button" class="dm-btn" data-a="dl">Unduh PDF</button><button type="button" class="dm-btn dm-ghost" data-a="edit">Ubah</button><button type="button" class="dm-btn dm-ghost" data-a="dup">Duplikat</button><button type="button" class="dm-btn dm-ghost ba-del" data-a="del">Hapus</button></div></div>';
-      }).join("");
+      if (!h.length) { box.innerHTML = '<div class="ba-empty">' + ico("file", 36) + '<b>' + (hist().length ? "Tidak ada BA yang cocok" : "Belum ada BA yang selesai") + '</b><span>' + (hist().length ? "Coba kata kunci lain." : "BA yang sudah diunduh akan muncul di sini.") + '</span>' + (hist().length ? "" : '<a class="ba-btn pri" href="#/ba">' + ico("plus", 16) + '<span>Buat BA</span></a>') + '</div>'; return; }
+      box.innerHTML = h.map(itemHtml).join("");
     }
     list();
+    bindItems(el.querySelector("#bhList"), function () { renderHist(el); });
     el.querySelector("#bhQ").addEventListener("input", function (e) { st.q = e.target.value; list(); });
-    el.querySelector("#bhJ").addEventListener("change", function (e) { st.jenis = e.target.value; list(); });
+    var sj = el.querySelector("#bhJ"); if (sj) sj.addEventListener("change", function (e) { st.jenis = e.target.value; list(); });
     el.querySelector("#bhExp").addEventListener("click", function () {
       var h = hist(); if (!h.length) { msg(el, "Belum ada riwayat untuk diekspor.", "err"); return; }
       var n = new Date(); download(new Blob([JSON.stringify({ app: "lp-ba", v: 1, exportedAt: n.toISOString(), items: h }, null, 1)], { type: "application/json" }), "Riwayat-BA_" + iso(n) + ".json");
@@ -538,30 +618,17 @@
       };
       fr.readAsText(f); e.target.value = "";
     });
-    el.querySelector("#bhList").addEventListener("click", function (ev) {
-      var b = ev.target.closest && ev.target.closest("[data-a]"); if (!b) return;
-      var id = b.closest(".ba-item").getAttribute("data-id"), e = null; hist().forEach(function (x) { if (x.id === id) e = x; }); if (!e) return;
-      var t = typeOf(e.jenis), a = b.getAttribute("data-a");
-      if (a === "dl") download(makePdf(t, e.data), fname(t, e.data));
-      else if (a === "view") openView(t, e);
-      else if (a === "edit") location.hash = "#/ba/ubah/" + id;
-      else if (a === "dup") {
-        var d = clone(e.data); d.tanggal = iso(new Date()); d.urutManual = false; d.urut = ""; d.urut = nextUrut(t, d); lsSet(K_DRAFT + t.id, d); location.hash = "#/ba/baru/" + t.id;
-      } else if (a === "del" && window.confirm("Hapus BA " + e.nomor + " dari riwayat? Tindakan ini tidak bisa dibatalkan.")) {
-        lsSet(K_HIST, hist().filter(function (x) { return x.id !== id; })); renderHist(el);
-      }
-    });
   }
   function openView(t, e) {
     var ov = document.createElement("div"); ov.className = "ba-ov";
-    ov.innerHTML = '<div class="ba-ov-box" role="dialog" aria-modal="true" aria-label="Pratinjau BA"><div class="ba-ov-bar"><b>' + esc(e.nomor) + '</b><span><button type="button" class="dm-btn dm-primary" data-o="dl">Unduh PDF</button><button type="button" class="dm-btn dm-ghost" data-o="x">Tutup</button></span></div><div class="ba-pages"></div></div>';
+    ov.innerHTML = '<div class="ba-ov-box" role="dialog" aria-modal="true" aria-label="Pratinjau BA"><div class="ba-ov-bar"><b>' + esc(e.nomor) + '</b><span><button type="button" class="ba-btn pri sm" data-o="dl">' + ico("download", 16) + '<span>Unduh PDF</span></button><button type="button" class="ba-btn sm ghost" data-o="x">Tutup</button></span></div><div class="ba-pages"></div></div>';
     document.body.appendChild(ov); document.body.classList.add("ba-lock");
     var box = ov.querySelector(".ba-pages"), doc = t.layout(e.data, getLogo());
     function close() { document.body.removeChild(ov); document.body.classList.remove("ba-lock"); document.removeEventListener("keydown", key); }
     function key(k) { if (k.key === "Escape") close(); }
     document.addEventListener("keydown", key);
     ov.addEventListener("click", function (k) {
-      var o = k.target.getAttribute && k.target.getAttribute("data-o");
+      var b = k.target.closest ? k.target.closest("[data-o]") : null, o = b && b.getAttribute("data-o");
       if (o === "x" || k.target === ov) close(); else if (o === "dl") download(makePdf(t, e.data), fname(t, e.data));
     });
     showPages(box, doc, getLogo(), function () { showPages(box, doc, getLogo()); });

@@ -35,6 +35,6 @@ Link luar (benyoriki.com, Uang Ritase TUA) tetap butuh internet karena berada di
 
 **Penyimpanan permanen**: situs meminta Chrome agar simpanan offline tidak dihapus otomatis saat ruang penuh (jika Chrome mengizinkan; biasanya setelah aplikasi dipasang).
 
-**Tautan ke situs luar** (Uang Ritase, KS/BKB/BTB, Absen GPS) tetap butuh internet; saat offline muncul pemberitahuan, bukan halaman error Chrome.
+**Tautan ke situs luar** (KS/BKB/BTB, Uang Ritase) tetap butuh internet; saat offline muncul pemberitahuan, bukan halaman error Chrome.
 
 **Syarat**: buka situs sekali saat online sampai titik hijau / tulisan "Siap dipakai offline". Perangkat lama otomatis berpindah ke sistem baru saat pertama kali online.
