@@ -280,7 +280,7 @@
   <p>Dalam cerita ini, NG berperan sebagai <strong>perantara</strong> yang membantu menambah kontribusi penjualan. Ada satu aturan yang paling penting: <strong>semua BKB Distribusi hanya dibuat di sistem DMS 5 atas nama NG (Pool Cicurug)</strong>.</p>
   <p>Kenapa harus di sana? Karena mobil yang mengantar barang ke toko adalah <strong>kendaraan dan driver milik NG (Pool Cicurug)</strong>, bukan milik Parung, Sentul, atau Cianjur. Kendaraan dan driver itu terdaftar di DMS 5 atas nama NG, dan BKB Distribusi memang mewajibkan keduanya diisi. Jadi dokumen pengirimannya harus dibuat di tempat kendaraan dan driver itu berada. Anda bisa melihat buktinya pada gambar: kode driver di DMS 5 berawalan <strong>002</strong> (kode NG), sedangkan di DMS 3 berawalan <strong>281</strong> (kode Parung).</p>
   <p>Akibatnya, ketika Anda membuka sistem, terlihat seolah-olah Pool Cicurug yang mengeluarkan barang ke toko. Padahal barang itu sebenarnya berasal dari gudang <strong>Parung, Sentul, atau Cianjur</strong>. Itulah juga sebabnya cerita Flashout selalu melibatkan lebih dari satu depo: fisik barang diambil dari gudang asalnya, tetapi yang tercatat menjual ke toko adalah NG. Dokumen BKB dan BTB lain yang menyertainya adalah jalan yang harus dilewati supaya barang tercatat sampai ke NG, dan supaya barang yang tidak jadi terjual bisa pulang ke depo asalnya.</p>
-  <p>Satu catatan tentang sistem. Pool Cicurug memakai <strong>DMS 5 NG</strong> (kode 9301), yang di materi ini disingkat DMS 5, sedangkan depo memakai <strong>DMS 3</strong> (kode 7281). Daftar kode DMS, kode pabrik, dan kode item lengkap ada di menu <a href="https://web189.github.io/UangRitase/" target="_blank" rel="noopener noreferrer">Uang Ritase TUA</a>.</p>
+  <p>Satu catatan tentang sistem. Pool Cicurug memakai <strong>DMS 5 NG</strong> (kode 9301), yang di materi ini disingkat DMS 5, sedangkan depo memakai <strong>DMS 3</strong> (kode 7281). Daftar kode DMS, kode pabrik, dan kode item lengkap ada di situs <a href="https://web189.github.io/UangRitase/" target="_blank" rel="noopener noreferrer">Uang Ritase TUA</a>.</p>
   <p>Ada tiga cerita di bawah ini: galon dari Parung, galon dari Sentul, dan Aqua kemasan dus (SPS) dari Cianjur. Pilih satu pada tab, lalu ikuti dari gambar pertama. Kotak merah bernomor pada gambar dijelaskan tepat di bawahnya, dan gambar bisa diketuk untuk memperbesar.</p>
 </div>
 
@@ -1088,7 +1088,7 @@
   <figure class="gfig"><img src="assets/images/transaksi-btb-bkb-supplier/gudang-layak-cianjur.webp" alt="Pilihan Gudang Layak: 285-W01 Gudang Layak Cianjur" loading="lazy"><figcaption><b>Gudang Layak</b>: dipilih untuk galon PC. Contoh: 285-W01 Gudang Layak Cianjur.</figcaption></figure>
   <figure class="gfig"><img src="assets/images/transaksi-btb-bkb-supplier/gudang-layak-pet-sukabumi.webp" alt="Pilihan Gudang Layak PET: 284-W13 Gudang Layak PET Sukabumi, produk tetap JUG AQUA 19L PC 55 MM" loading="lazy"><figcaption><b>Gudang Layak PET</b>: dipilih untuk galon PET. Contoh: 284-W13 Gudang Layak PET Sukabumi.</figcaption></figure>
 </div>
-<p>Karena itu, sebelum menekan Simpan Applied, selalu periksa kolom <strong>Gudang</strong>. Aturan dua pilihan gudang ini berlaku di depo. Di <strong>Pool Cicurug</strong> hanya ada satu pilihan gudang, karena Pool Cicurug memakai sistem DMS 5 NG. Salah memilih gudang berarti stok galon tercatat sebagai jenis yang salah, walaupun nama produknya benar. Pada contoh-contoh di materi ini, akhiran gudang <strong>-W01</strong> menandakan Gudang Layak dan <strong>-W13</strong> menandakan Gudang Layak PET. Depan nomor gudang adalah kode depo: 281 untuk Depo Parung, 284 untuk Sukabumi, dan 285 untuk Cianjur. Daftar kode pabrik (supplier) dan kode item, termasuk kode galon, jugrak, dan pallet, ada di menu <a href="https://web189.github.io/UangRitase/" target="_blank" rel="noopener noreferrer">Uang Ritase TUA</a>.</p>
+<p>Karena itu, sebelum menekan Simpan Applied, selalu periksa kolom <strong>Gudang</strong>. Aturan dua pilihan gudang ini berlaku di depo. Di <strong>Pool Cicurug</strong> hanya ada satu pilihan gudang, karena Pool Cicurug memakai sistem DMS 5 NG. Salah memilih gudang berarti stok galon tercatat sebagai jenis yang salah, walaupun nama produknya benar. Pada contoh-contoh di materi ini, akhiran gudang <strong>-W01</strong> menandakan Gudang Layak dan <strong>-W13</strong> menandakan Gudang Layak PET. Depan nomor gudang adalah kode depo: 281 untuk Depo Parung, 284 untuk Sukabumi, dan 285 untuk Cianjur. Daftar kode pabrik (supplier) dan kode item, termasuk kode galon, jugrak, dan pallet, ada di situs <a href="https://web189.github.io/UangRitase/" target="_blank" rel="noopener noreferrer">Uang Ritase TUA</a>.</p>
 <div class="tx-note"><b>Berlaku untuk:</b>&nbsp;Seluruh penginputan BTB Supplier produk AQUA Gallon &amp; AQUA SPS, serta BTB/BKB Supplier yang mengalami pembatalan Surat Jalan, di DMS 3.</div>
 
 <h2>Format Baru: No. Ref. 3 &amp; Keterangan pada BTB Supplier</h2>
@@ -1235,7 +1235,7 @@
   }
   function updateActiveNav(path) {
     document.querySelectorAll(".nav-link[data-route], .drawer-link[data-route], .drawer-quick-btn[data-route]").forEach(function (a) {
-      a.classList.toggle("active", a.getAttribute("data-route") === path);
+      var rt = a.getAttribute("data-route"); a.classList.toggle("active", rt === path || (rt === "/ba" && path.indexOf("/ba/") === 0));
     });
     document.body.classList.toggle("is-admin-route", path.indexOf("/admin") === 0);
     document.getElementById("siteFooter").style.display = path.indexOf("/admin") === 0 ? "none" : "";
@@ -2421,6 +2421,10 @@
     Router.add("/materi", renderMateriList);
     Router.add("/opening-closing", function () { if (window.OpeningClosing) window.OpeningClosing.render(appEl); else renderNotFound(); });
     Router.add("/stock-manual", function () { if (window.StockManual) window.StockManual.render(appEl); else renderNotFound(); });
+    Router.add("/ba", function () { if (window.BA) window.BA.render(appEl, "home"); else renderNotFound(); });
+    Router.add("/ba/riwayat", function () { if (window.BA) window.BA.render(appEl, "riwayat"); else renderNotFound(); });
+    Router.add("/ba/baru/:jenis", function (p) { if (window.BA) window.BA.render(appEl, "form", p); else renderNotFound(); });
+    Router.add("/ba/ubah/:id", function (p) { if (window.BA) window.BA.render(appEl, "edit", p); else renderNotFound(); });
     Router.add("/dms-manual", function () { if (window.DMSManual) window.DMSManual.render(appEl); else renderNotFound(); });
     Router.add("/materi/:slug", renderReader);
     Router.add("/preview", requireAdmin(renderPreview));
