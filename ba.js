@@ -37,7 +37,7 @@
   function getLogo() { var l = lsGet(K_LOGO, null); return l && l.b64 ? l : DEFAULT_LOGO; }
   var imgCache = {};
   function logoImg(l, cb) {
-    var key = l.b64.slice(0, 40) + l.b64.length;
+    var key = l.b64.slice(0, 60) + l.b64.slice(-60) + l.b64.length;
     if (imgCache[key]) return imgCache[key].complete ? imgCache[key] : null;
     var im = new Image(); imgCache[key] = im;
     im.onload = function () { if (cb) cb(); };
@@ -80,7 +80,7 @@
   Doc.prototype.textC = function (cx, y, s, f, sz, c) { this.text(cx - tw(s, f, sz) / 2, y, s, f, sz, c); };
   Doc.prototype.line = function (x1, y1, x2, y2, w, c) { this.cur.push({ t: "l", x1: x1, y1: y1, x2: x2, y2: y2, w: w, c: c }); };
   Doc.prototype.rect = function (x, y, w, h, fill, stroke, sw) { this.cur.push({ t: "r", x: x, y: y, w: w, h: h, fill: fill, stroke: stroke, sw: sw || 0.6 }); };
-  Doc.prototype.img = function (x, y, w, h) { this.cur.push({ t: "i", x: x, y: y, w: w, h: h }); };
+  Doc.prototype.img = function (x, y, w, h, i) { this.cur.push({ t: "i", x: x, y: y, w: w, h: h, i: i || 0 }); };
 
   function n2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
   function rgb(c) { return n2(c[0]) + " " + n2(c[1]) + " " + n2(c[2]); }
@@ -95,7 +95,7 @@
       else if (p.t === "r") {
         if (p.fill) o.push(rgb(p.fill) + " rg " + n2(p.x) + " " + n2(PH - p.y - p.h) + " " + n2(p.w) + " " + n2(p.h) + " re f");
         if (p.stroke) o.push(rgb(p.stroke) + " RG " + n2(p.sw) + " w " + n2(p.x) + " " + n2(PH - p.y - p.h) + " " + n2(p.w) + " " + n2(p.h) + " re S");
-      } else if (p.t === "i") o.push("q " + n2(p.w) + " 0 0 " + n2(p.h) + " " + n2(p.x) + " " + n2(PH - p.y - p.h) + " cm /Im1 Do Q");
+      } else if (p.t === "i") o.push("q " + n2(p.w) + " 0 0 " + n2(p.h) + " " + n2(p.x) + " " + n2(PH - p.y - p.h) + " cm /Im" + (p.i || 0) + " Do Q");
     });
     return o.join("\n");
   }
@@ -104,7 +104,8 @@
     function put(x) { var u = typeof x === "string" ? strBytes(x) : x; chunks.push(u); len += u.length; }
     function obj(n, body) { offs[n] = len; put(n + " 0 obj\n" + body + "\nendobj\n"); }
     put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
-    for (i = 0; i < np; i++) kids.push((9 + 2 * i) + " 0 R");
+    var imgs = doc.imgs && doc.imgs.length ? doc.imgs : [logo], ni = imgs.length, PB = 8 + ni, xo = "";
+    for (i = 0; i < np; i++) kids.push((PB + 2 * i) + " 0 R");
     obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
     obj(2, "<< /Type /Pages /Count " + np + " /Kids [" + kids.join(" ") + "] >>");
     ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique"].forEach(function (n, k) {
@@ -112,23 +113,24 @@
     });
     var d = new Date();
     obj(7, "<< /Title (" + String(title || "Berita Acara").replace(/[^\x20-\x7E]/g, "").replace(/[()\\]/g, "") + ") /Producer (E-Book PT. Lokon Prima) /CreationDate (D:" + d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds()) + ") >>");
-    var jb = b64Bytes(logo.b64);
-    offs[8] = len;
-    put("8 0 obj\n<< /Type /XObject /Subtype /Image /Width " + logo.w + " /Height " + logo.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jb.length + " >>\nstream\n");
-    put(jb); put("\nendstream\nendobj\n");
+    imgs.forEach(function (im, k) {
+      var jb = b64Bytes(im.b64); offs[8 + k] = len; xo += "/Im" + k + " " + (8 + k) + " 0 R ";
+      put((8 + k) + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + im.w + " /Height " + im.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jb.length + " >>\nstream\n");
+      put(jb); put("\nendstream\nendobj\n");
+    });
     doc.pages.forEach(function (pg, k) {
       var s = content(pg);
-      obj(9 + 2 * k, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << /Im1 8 0 R >> >> /Contents " + (10 + 2 * k) + " 0 R >>");
-      obj(10 + 2 * k, "<< /Length " + s.length + " >>\nstream\n" + s + "\nendstream");
+      obj(PB + 2 * k, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << " + xo + ">> >> /Contents " + (PB + 1 + 2 * k) + " 0 R >>");
+      obj(PB + 1 + 2 * k, "<< /Length " + s.length + " >>\nstream\n" + s + "\nendstream");
     });
-    var total = 9 + 2 * np, xr = len, x = "xref\n0 " + total + "\n0000000000 65535 f \n";
+    var total = PB + 2 * np, xr = len, x = "xref\n0 " + total + "\n0000000000 65535 f \n";
     for (i = 1; i < total; i++) x += ("0000000000" + offs[i]).slice(-10) + " 00000 n \n";
     put(x + "trailer\n<< /Size " + total + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + xr + "\n%%EOF");
     var out = new Uint8Array(len), p = 0;
     chunks.forEach(function (c) { out.set(c, p); p += c.length; });
     return new Blob([out], { type: "application/pdf" });
   }
-  function paint(cv, page, scale, logo, onLogo) {
+  function paint(cv, page, scale, imgs, onLogo) {
     cv.width = Math.round(PW * scale); cv.height = Math.round(PH * scale);
     var c = cv.getContext("2d");
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
@@ -142,7 +144,7 @@
       else if (p.t === "r") {
         if (p.fill) { c.fillStyle = col(p.fill); c.fillRect(p.x, p.y, p.w, p.h); }
         if (p.stroke) { c.strokeStyle = col(p.stroke); c.lineWidth = p.sw; c.strokeRect(p.x, p.y, p.w, p.h); }
-      } else if (p.t === "i") { var im = logoImg(logo, onLogo); if (im) c.drawImage(im, p.x, p.y, p.w, p.h); }
+      } else if (p.t === "i") { var im = imgs[p.i || 0] ? logoImg(imgs[p.i || 0], onLogo) : null; if (im) c.drawImage(im, p.x, p.y, p.w, p.h); }
     });
   }
   function showPages(box, doc, logo, onLogo) {
@@ -151,7 +153,7 @@
     var sc = Math.max(1, Math.min(3, (box.clientWidth || 520) * (window.devicePixelRatio || 1) / PW));
     for (i = 0; i < doc.pages.length; i++) {
       cv = cvs[i]; if (!cv) { cv = document.createElement("canvas"); cv.className = "ba-cv"; box.appendChild(cv); }
-      paint(cv, doc.pages[i], sc, logo, onLogo);
+      paint(cv, doc.pages[i], sc, doc.imgs || [logo], onLogo);
     }
   }
   function download(blob, name) {
@@ -163,6 +165,7 @@
   /* ================= JENIS BA 1: BA SALAH INPUT DMS ================= */
   var INK = [0.08, 0.1, 0.14], GRAY = [0.33, 0.36, 0.42], EDGE = [0.22, 0.24, 0.3], SHADE = [0.93, 0.95, 0.98];
   function nomorOf(d) {
+    if (trim(d.nomorFull)) return trim(d.nomorFull);
     var dt = pd(d.tanggal);
     return (trim(d.urut) || "…") + " / " + (trim(d.divisi) || "…") + " / " + (trim(d.kodeDepo) || "…") + " / " + (dt ? ROMAN[dt.getMonth()] : "…") + " / " + (dt ? dt.getFullYear() : "…");
   }
@@ -213,6 +216,12 @@
       newPage(); row(label, value, split);
     }
 
+    doc.imgs = [logo];
+    function sigPut(key, x, yy, mw, mh, al) {
+      var g = d.ttd && d.ttd[key]; if (!g) return;
+      var k = Math.min(mw / g.w, mh / g.h), w = g.w * k, h = g.h * k;
+      doc.imgs.push(g); doc.img(al === "c" ? x + (mw - w) / 2 : x, yy + (mh - h), w, h, doc.imgs.length - 1);
+    }
     newPage();
     doc.textC(PW / 2, y + 8, "BERITA ACARA", "F2", 15, INK);
     var nm = nomorOf(d), nl = "Nomor", nx = PW / 2 - (tw(nl, "F2", 10.5) + tw(": " + nm, "F1", 10.5)) / 2;
@@ -245,11 +254,12 @@
     var hdLines = 1;
     cols.forEach(function (c) { hdLines = Math.max(hdLines, wrap(c[0], "F2", sg, cw4 - 10).length); });
     var hdH = hdLines * sl + 4, signH = 62, nameH = sl + 4;
-    var blockH = lh + 6 + lh + 4 + lh + 32 + lh + lh + 10 + lh + 4 + hdH + signH + nameH;
+    var blockH = lh + 6 + lh + 4 + lh + 46 + lh + lh + 10 + lh + 4 + hdH + signH + nameH;
     if (y + blockH > BOT) newPage();
     y += lh; doc.text(ML, y - 2.4, ph(d.kota, "Kota/Depo") + ", " + (dLong(d.tanggal) || "[Tanggal Bulan Tahun]"), "F1", sz, INK);
     y += 6 + lh; doc.text(ML, y - 2.4, "Dibuat oleh,", "F2", sz, INK);
-    y += 32 + lh; doc.text(ML, y - 2.4, "( " + ph(d.nama, "Nama Lengkap Pembuat") + " )", "F2", sz, INK);
+    sigPut("pembuat", ML + 2, y + 3, 150, 40, "l");
+    y += 46 + lh; doc.text(ML, y - 2.4, "( " + ph(d.nama, "Nama Lengkap Pembuat") + " )", "F2", sz, INK);
     y += lh; doc.text(ML, y - 2.4, ph(d.jabatan, "Jabatan Pembuat"), "F3", sz, INK);
     y += 10 + lh; doc.text(ML, y - 2.4, "Mengetahui,", "F2", sz, INK);
     y += 4;
@@ -257,6 +267,7 @@
     cols.forEach(function (c, k) {
       var x = ML + k * cw4, hl = wrap(c[0], "F2", sg, cw4 - 10), i2;
       for (i2 = 0; i2 < hl.length; i2++) doc.textC(x + cw4 / 2, y + sg * 0.8 + 2 + i2 * sl, hl[i2], "F2", sg, INK);
+      sigPut(["ka", "sa", "val", "gp"][k], x + 8, y + hdH + 3, cw4 - 16, signH - 6, "c");
       doc.textC(x + cw4 / 2, y + hdH + signH + sg * 0.8, c[1], "F3", sg - 0.5, INK);
     });
     y += hdH + signH + nameH;
@@ -290,7 +301,7 @@
     clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2", swap: "M7 7h13 M16 3l4 4-4 4 M17 17H4 M8 13l-4 4 4 4",
     unlock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 7.5-2", upload: "M12 21V9 M7 14l5-5 5 5 M4 3h16", box: "M21 8l-9-5-9 5 9 5z M3 8v8l9 5 9-5V8 M12 13v8",
     receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6", back: "M19 12H5 M11 6l-6 6 6 6", share: "M4 12v8h16v-8 M12 16V4 M8 8l4-4 4 4",
-    pen: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", reset: "M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7"
+    pen: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z", reset: "M20 11a8 8 0 1 0-2.3 5.7 M20 4v7h-7", close: "M6 6l12 12 M18 6L6 18"
   };
   function ico(n, s) { s = s || 18; return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; }
 
@@ -329,6 +340,11 @@
       '<div id="baTbgTip" class="bf-tip" hidden></div>' +
       '<div id="baMis">' + fld("Informasi ketidaksesuaian", "tidakSesuai", { area: 1, rows: 2, ph: "Data yang tercatat salah di DMS" }) + fld("Informasi seharusnya", "seharusnya", { area: 1, rows: 2, ph: "Data / nomor yang benar" }) + '</div>' +
       fld("Kronologi / alasan revisi", "kronologi", { area: 1, rows: 5, ph: "Ceritakan singkat: apa yang terjadi, kapan, dan kenapa data perlu diubah.", hint: "Tulis jelas dan mudah dipahami." })) +
+    card(5, "Tanda tangan digital", "Opsional. Tanda tangani langsung di layar, hasilnya masuk ke PDF.",
+      sigSlot("pembuat", "Dibuat oleh (pembuat BA)", true) +
+      '<label class="bf-chip bf-save"><input type="checkbox" id="baSigSave"><span>' + ico("check", 14) + 'Ingat tanda tangan saya di perangkat ini</span></label>' +
+      '<details class="bf-sub"><summary>Tanda tangan &ldquo;Mengetahui&rdquo; <i class="bf-opt">opsional</i></summary><p class="bf-hint">Kosongkan bila akan ditandatangani basah setelah dicetak. Nama ditulis manual.</p><div class="sg-grid">' +
+      sigSlot("ka", "Ka. Depo / Ka. Operasional") + sigSlot("sa", "SA Depo") + sigSlot("val", "Validasi Gudang") + sigSlot("gp", "Gudang Pusat") + '</div></details>') +
     '<details class="bf-card bf-more"><summary><span class="bf-no"><b>+</b></span><div><h3>Kop surat <i class="bf-opt">opsional</i></h3><p>Alamat depo dan logo perusahaan.</p></div></summary><div class="bf-cb">' +
       fld("Alamat depo / cabang", "alamat", { area: 1, rows: 2, opt: 1, ph: "Dicetak di bawah nama perusahaan" }) +
       '<div class="bf-logo"><img id="baLogoImg" alt="Logo" width="64" height="64"><div><div class="bf-btnrow"><button type="button" class="ba-btn sm" data-do="logopick">' + ico("upload", 16) + '<span>Ganti logo</span></button><button type="button" class="ba-btn sm ghost" data-do="logoreset">Logo bawaan</button></div><small class="bf-hint">Disimpan di perangkat ini, dipakai untuk semua BA.</small><input type="file" id="baLogoFile" accept="image/*" hidden></div></div></div></details>' +
@@ -340,17 +356,19 @@
       var ok = true; list.forEach(function (f) { var v = f.charAt(0) === "@" ? (d[f.slice(1)] || []).length > 0 : !!trim(d[f]); total++; if (v) done++; else ok = false; });
       return ok;
     });
+    secs.push(!!(d.ttd && d.ttd.pembuat));
     return { done: done, total: total, secs: secs };
   }
   function defaultsSalah(prof) {
     var p = prof || {};
     return { tanggal: iso(new Date()), urut: "", urutManual: false, divisi: p.divisi || "GDG", kodeDepo: p.kodeDepo || "", nik: p.nik || "", nama: p.nama || "", jabatan: p.jabatan || "", depo: p.depo || "", kota: p.kota || "", alamat: p.alamat || "",
       jenis: "revisi", doc: "BTB", kolom: [], transaksi: [], noId: "", tglDoc: "", tidakSesuai: "", seharusnya: "", kronologi: "",
-      };
+      ttd: p.ttdPembuat ? { pembuat: p.ttdPembuat } : {}, ttdSave: true };
   }
-  var SAMPLE = { tanggal: "2026-12-03", urut: "001", urutManual: true, divisi: "GDG", kodeDepo: "TSK", nik: "20210845", nama: "Budi Santoso", jabatan: "Admin Gudang", depo: "WPS - TASIKMALAYA", kota: "Tasikmalaya", alamat: "",
-    jenis: "revisi", doc: "BTB", kolom: ["Keterangan"], transaksi: ["Supplier"], noId: "281-0021696", tglDoc: "2026-12-01", tidakSesuai: "Keterangan kosong / belum tercantum nomor GRFC", seharusnya: "6013271566",
-    kronologi: "Barang datang dari pabrik pada awal bulan (01 Desember 2026) menggunakan Surat Jalan (DN) manual karena nomor GRFC belum terbit dari pabrik. Saat ini nomor GRFC sudah diterbitkan sehingga kolom keterangan pada BTB di sistem DMS perlu diperbarui." };
+  var SAMPLE = { tanggal: "2026-12-08", urut: "001", urutManual: true, divisi: "GDG", kodeDepo: "PRG", nomorFull: "001/GUDANGPARUNG/KESALAHAN-ADM-DMS/XII/2026", nik: "107535", nama: "Kamil Muhammad Nur", jabatan: "Admin Gudang", depo: "Parung", kota: "Parung",
+    alamat: "Jl. Raya Parung Desa Jabon Mekar Rt 003/Rw 002 KM 19 Kec. Parung Kab. Bogor  16330",
+    jenis: "revisi", doc: "BTB", kolom: ["Keterangan"], transaksi: ["Mutasi"], noId: "281-0002333", tglDoc: "2026-12-03", tidakSesuai: "283-0001390 | DESNADI | D 9363 YA", seharusnya: "283-0001394 | DESNADI | D 9363 YA",
+    kronologi: "Kesalahan Input pada ID BTB Mutasi" };
 
   var TYPES = [{
     id: "salah-input-dms", title: "BA Salah Input DMS", short: "Revisi data BTB/BKB atau buka sistem TBG",
@@ -364,7 +382,14 @@
   function typeOf(id) { var i; for (i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
 
   /* ---------- riwayat ---------- */
-  function hist() { var h = lsGet(K_HIST, []); return Array.isArray(h) ? h : []; }
+  function seed() {
+    if (lsGet("lp_ba_seed1", 0)) return;
+    var h = lsGet(K_HIST, []); if (!Array.isArray(h)) h = [];
+    var dd = clone(SAMPLE), t = Date.UTC(2026, 11, 8, 2, 0, 0);
+    h.push({ id: "seed-ba-001", jenis: "salah-input-dms", status: "selesai", createdAt: t, updatedAt: t, nomor: dd.nomorFull, data: dd });
+    if (lsSet(K_HIST, h)) lsSet("lp_ba_seed1", 1);
+  }
+  function hist() { seed(); var h = lsGet(K_HIST, []); return Array.isArray(h) ? h : []; }
   function nextUrut(t, d) {
     var dt = pd(d.tanggal), yr = dt ? dt.getFullYear() : 0, mx = 0;
     hist().forEach(function (e) {
@@ -375,6 +400,67 @@
   }
   function fname(t, d) { return t.title.replace(/[^A-Za-z0-9]+/g, "-") + "_" + t.nomor(d).replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".pdf"; }
   function makePdf(t, d) { return buildPdf(t.layout(d, getLogo()), getLogo(), t.title + " " + t.nomor(d)); }
+
+  /* ---------- tanda tangan digital (gambar dengan jari / mouse) ---------- */
+  function openPad(title, done) {
+    var ov = document.createElement("div"); ov.className = "ba-ov ba-padov";
+    ov.innerHTML = '<div class="ba-pad" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="ba-pad-hd"><div><b>' + esc(title) + '</b><span>Tanda tangan di dalam kotak dengan jari atau mouse</span></div><button type="button" class="ba-btn sm ghost" data-p="x" aria-label="Tutup">' + ico("close", 18) + '</button></div>' +
+      '<div class="ba-pad-cv" id="padWrap"><canvas id="padCv"></canvas><i class="ba-pad-line"></i><span class="ba-pad-hint" id="padHint">Tanda tangan di sini</span></div>' +
+      '<div class="ba-pad-ft"><button type="button" class="ba-btn" data-p="clear">' + ico("reset", 16) + '<span>Hapus</span></button><button type="button" class="ba-btn pri" data-p="ok">' + ico("check", 18) + '<span>Pakai tanda tangan</span></button></div></div>';
+    document.body.appendChild(ov); document.body.classList.add("ba-lock");
+    var wrap = ov.querySelector("#padWrap"), cv = ov.querySelector("#padCv"), hint = ov.querySelector("#padHint"), ctx, strokes = [], cur = null, W = 1, H = 1, dpr = window.devicePixelRatio || 1;
+    function lw() { return Math.max(2.4, Math.min(W, H * 2) / 170); }
+    function drawStroke(c, s, w, h) {
+      var i, p = s;
+      c.beginPath();
+      if (p.length === 1) { c.arc(p[0].x * w, p[0].y * h, lw() / 2, 0, 6.2832); c.fill(); return; }
+      c.moveTo(p[0].x * w, p[0].y * h);
+      for (i = 1; i < p.length - 1; i++) c.quadraticCurveTo(p[i].x * w, p[i].y * h, (p[i].x + p[i + 1].x) / 2 * w, (p[i].y + p[i + 1].y) / 2 * h);
+      c.lineTo(p[p.length - 1].x * w, p[p.length - 1].y * h); c.stroke();
+    }
+    function style(c) { c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = c.fillStyle = "#0b1f4d"; c.lineWidth = lw(); }
+    function redraw() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); style(ctx); strokes.forEach(function (s) { drawStroke(ctx, s, W, H); }); hint.hidden = strokes.length > 0; }
+    function size() { W = Math.max(1, wrap.clientWidth); H = Math.max(1, wrap.clientHeight); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; ctx = cv.getContext("2d"); redraw(); }
+    function pt(e) { var r = cv.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} cur = [pt(e)]; strokes.push(cur); redraw(); });
+    cv.addEventListener("pointermove", function (e) {
+      if (!cur) return; e.preventDefault();
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
+      evs.forEach(function (ev) { cur.push(pt(ev)); }); redraw();
+    });
+    function end() { cur = null; }
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("lostpointercapture", end);
+    function exportSig() {
+      if (!strokes.length) return null;
+      var x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+      strokes.forEach(function (s) { s.forEach(function (q) { x0 = Math.min(x0, q.x * W); y0 = Math.min(y0, q.y * H); x1 = Math.max(x1, q.x * W); y1 = Math.max(y1, q.y * H); }); });
+      var pad = lw() * 2 + 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+      var bw = Math.max(4, x1 - x0), bh = Math.max(4, y1 - y0), sc = Math.min(dpr * 1.6, 640 / Math.max(bw, bh));
+      var oc = document.createElement("canvas"); oc.width = Math.max(1, Math.round(bw * sc)); oc.height = Math.max(1, Math.round(bh * sc));
+      var c = oc.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, oc.width, oc.height);
+      c.setTransform(sc, 0, 0, sc, -x0 * sc, -y0 * sc); style(c);
+      strokes.forEach(function (s) { drawStroke(c, s, W, H); });
+      return { b64: oc.toDataURL("image/jpeg", 0.9).split(",")[1], w: oc.width, h: oc.height };
+    }
+    function close() { window.removeEventListener("resize", size); document.removeEventListener("keydown", key); if (ov.parentNode) document.body.removeChild(ov); if (!document.querySelector(".ba-ov")) document.body.classList.remove("ba-lock"); }
+    function key(k) { if (k.key === "Escape") close(); }
+    document.addEventListener("keydown", key); window.addEventListener("resize", size);
+    ov.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-p]") : null, p = b && b.getAttribute("data-p");
+      if (p === "x") close();
+      else if (p === "clear") { strokes = []; redraw(); }
+      else if (p === "ok") {
+        var s = exportSig();
+        if (!s) { hint.classList.remove("shake"); void hint.offsetWidth; hint.classList.add("shake"); return; }
+        close(); done(s);
+      }
+    });
+    size();
+  }
+  function sigSlot(key, label, big) {
+    return '<div class="sg' + (big ? " big" : "") + '" data-sig="' + key + '"><div class="sg-lab">' + label + '</div><div class="sg-box" role="button" tabindex="0" data-do="sig" data-k="' + key + '" aria-label="Tanda tangan ' + esc(label) + '"><img alt="Tanda tangan" hidden><span class="sg-ph">' + ico("pen", 22) + '<b>Ketuk untuk tanda tangan</b><small>Gambar dengan jari atau mouse</small></span></div>' +
+      '<div class="sg-btns"><button type="button" class="ba-btn sm" data-do="sig" data-k="' + key + '">' + ico("pen", 15) + '<span>Tanda tangan</span></button><button type="button" class="ba-btn sm ghost danger" data-do="sigdel" data-k="' + key + '">' + ico("trash", 15) + '<span>Hapus</span></button></div></div>';
+  }
 
   /* ---------- halaman ---------- */
   var root, st = {};
@@ -427,6 +513,7 @@
       d = ext(t.defaults(prof), lsGet(K_DRAFT + t.id, {}));
       if (!d.urut) d.urut = nextUrut(t, d);
     }
+    if (!d.ttd) d.ttd = {};
     st = { t: t, d: d, editId: editId || null, timer: 0, showErr: false };
     var depos = {}; hist().forEach(function (e) { if (e.data && e.data.depo) depos[e.data.depo] = 1; }); if (prof.depo) depos[prof.depo] = 1;
     var doneLbl = editId ? "Simpan perubahan &amp; unduh PDF" : "Selesai &amp; unduh PDF";
@@ -467,6 +554,11 @@
     var pct = pr.total ? Math.round(pr.done * 100 / pr.total) : 100;
     el.querySelector("#baPbar").style.width = pct + "%"; el.querySelector("#baPbar").parentNode.classList.toggle("full", pct === 100);
     setText(el, "#baPtxt", pr.done + " dari " + pr.total + " isian wajib terisi"); setText(el, "#baBarTxt", pr.done + "/" + pr.total);
+    [].forEach.call(el.querySelectorAll(".sg"), function (sg) {
+      var g = d.ttd && d.ttd[sg.getAttribute("data-sig")], im = sg.querySelector("img");
+      sg.classList.toggle("has", !!g); im.hidden = !g; if (g) im.src = "data:image/jpeg;base64," + g.b64; else im.removeAttribute("src");
+    });
+    var sv = el.querySelector("#baSigSave"); if (sv) sv.checked = d.ttdSave !== false;
     if (st.showErr) markInvalid(el);
     repaint(el);
   }
@@ -514,16 +606,28 @@
     });
     el.addEventListener("change", function (e) {
       var n = e.target, g = n.getAttribute && n.getAttribute("data-g");
+      if (n.id === "baSigSave") { d.ttdSave = n.checked; st.saved = false; saveDraft(); return; }
       if (g && n.type === "checkbox") { d[g] = [].map.call(el.querySelectorAll('input[data-g="' + g + '"]:checked'), function (x) { return x.value; }); st.saved = false; saveDraft(); sync(el); }
     });
+    function sigAct(n) {
+      var key = n.getAttribute("data-k"), lab = (n.closest(".sg").querySelector(".sg-lab") || {}).textContent || "";
+      if (n.getAttribute("data-do") === "sigdel") { delete d.ttd[key]; st.saved = false; saveDraft(); sync(el); return; }
+      openPad("Tanda tangan: " + lab, function (sig) { d.ttd[key] = sig; st.saved = false; saveDraft(); sync(el); });
+    }
+    el.addEventListener("keydown", function (e) {
+      var n = e.target.closest && e.target.closest(".sg-box");
+      if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sigAct(n); }
+    });
     el.addEventListener("click", function (e) {
+      var sgn = e.target.closest ? e.target.closest('[data-do="sig"],[data-do="sigdel"]') : null;
+      if (sgn) { sigAct(sgn); return; }
       var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
       var j = b.getAttribute("data-j"), pane = b.getAttribute("data-pane"), q = b.getAttribute("data-q"), act = b.getAttribute("data-do");
       if (j) { d.jenis = j; st.saved = false; saveDraft(); sync(el); return; }
       if (pane) { showPane(el, pane); return; }
       if (b.parentNode && b.parentNode.id === "baDoc") { d.doc = b.getAttribute("data-v"); st.saved = false; saveDraft(); sync(el); return; }
       if (q) { d[q] = b.getAttribute("data-v"); el.querySelector('[data-f="' + q + '"]').value = d[q]; st.saved = false; saveDraft(); sync(el); return; }
-      if (act === "sample") { var s = clone(st.t.sample); s.alamat = d.alamat; st.d = d = s; fillForm(el, d); saveDraft(); msg(el, "Contoh terisi. Ganti dengan data Anda sendiri.", "ok"); sync(el); }
+      if (act === "sample") { var s = clone(st.t.sample); s.alamat = d.alamat || SAMPLE.alamat; s.ttd = d.ttd || {}; s.ttdSave = d.ttdSave; st.d = d = s; fillForm(el, d); saveDraft(); msg(el, "Contoh terisi. Ganti dengan data Anda sendiri.", "ok"); sync(el); }
       else if (act === "clear") {
         if (!window.confirm("Kosongkan seluruh isian form ini?")) return;
         var al = d.alamat; st.d = d = ext(st.t.defaults(lsGet(K_PROF, {})), { alamat: al }); d.urut = nextUrut(st.t, d); st.editId = null; st.saved = false; st.showErr = false; lsDel(K_DRAFT + st.t.id); fillForm(el, d); msg(el, "", ""); sync(el);
@@ -564,7 +668,7 @@
     if (e) { e.data = clone(d); e.nomor = t.nomor(d); e.updatedAt = now; }
     else { e = { id: uid(), jenis: t.id, status: "selesai", createdAt: now, updatedAt: now, nomor: t.nomor(d), data: clone(d) }; list.push(e); }
     var ok = lsSet(K_HIST, list);
-    lsSet(K_PROF, { divisi: d.divisi, kodeDepo: d.kodeDepo, nik: d.nik, nama: d.nama, jabatan: d.jabatan, depo: d.depo, kota: d.kota, alamat: d.alamat });
+    lsSet(K_PROF, { divisi: d.divisi, kodeDepo: d.kodeDepo, nik: d.nik, nama: d.nama, jabatan: d.jabatan, depo: d.depo, kota: d.kota, alamat: d.alamat, ttdPembuat: d.ttdSave !== false && d.ttd && d.ttd.pembuat ? d.ttd.pembuat : null });
     download(makePdf(t, d), fname(t, d));
     st.editId = e.id; st.saved = true; st.showErr = false; lsDel(K_DRAFT + t.id); markInvalid(el);
     msg(el, ok ? "<b>Selesai.</b> PDF diunduh dan BA <b>" + esc(e.nomor) + "</b> tersimpan di <a href=\"#/ba/riwayat\">Riwayat</a>. <a href=\"#/ba/baru/" + t.id + "\" id=\"baNew\">+ Buat BA baru</a>" : "PDF diunduh, tetapi riwayat <b>gagal disimpan</b> (penyimpanan browser penuh). Ekspor atau hapus riwayat lama.", ok ? "ok" : "err");

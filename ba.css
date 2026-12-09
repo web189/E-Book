@@ -1,5 +1,5 @@
 /* BA (Berita Acara) — tampilan modern, PC & HP */
-.ba-page{--r:22px;--acc-grad:linear-gradient(135deg,var(--accent),var(--accent-2));--card:rgba(var(--bgr-rgb),1);--field:rgba(var(--bgp-rgb),.75);--ok:#16a34a;--err:#dc2626;
+.ba-page,.ba-ov,.ba-padov{--r:22px;--acc-grad:linear-gradient(135deg,var(--accent),var(--accent-2));--card:rgba(var(--bgr-rgb),1);--field:rgba(var(--bgp-rgb),.75);--ok:#16a34a;--err:#dc2626;
   position:relative;max-width:1180px;margin:0 auto;padding:calc(var(--header-h,62px) + 16px) 18px 130px;color:rgb(var(--txt-rgb));font-family:var(--font,"Plus Jakarta Sans",system-ui,sans-serif);line-height:1.5}
 .ba-page *{box-sizing:border-box}
 .ba-page h1,.ba-page h2,.ba-page h3{font-family:var(--font-display);color:rgb(var(--txt-rgb));margin:0;letter-spacing:-.01em}
@@ -172,3 +172,32 @@ body.ba-lock{overflow:hidden}
   .ba-hero h1{font-size:1.75rem}
   .ba-ov{padding:0}.ba-ov-box{border-radius:0;height:100%;width:100%}
 }
+
+/* tanda tangan digital */
+.sg{display:grid;gap:8px;min-width:0}.sg-lab{font-size:.86rem;font-weight:700}
+.sg-box{position:relative;display:flex;align-items:center;justify-content:center;height:110px;border-radius:18px;border:2px dashed rgba(var(--accent-rgb),.45);background:#fff;color:#51607a;cursor:pointer;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.sg.big .sg-box{height:150px}
+.sg-box:hover{border-color:var(--accent)}.sg-box:focus-visible{outline:3px solid rgba(var(--accent-rgb),.45);outline-offset:2px}
+.sg-box img{max-width:100%;max-height:100%;object-fit:contain;padding:8px}
+.sg-box img[hidden]{display:none}
+.sg-ph{display:grid;justify-items:center;gap:2px;text-align:center;padding:8px}.sg-ph b{font-size:.88rem;color:#1f2d4d}.sg-ph small{font-size:.74rem;opacity:.75}.sg-ph svg{color:var(--accent-strong);margin-bottom:2px}
+.sg.has .sg-ph{display:none}.sg.has .sg-box{border-style:solid;border-color:rgba(22,163,74,.55)}
+.sg-btns{display:flex;gap:8px}.sg-btns .ba-btn{flex:1}
+.sg:not(.has) [data-do="sigdel"]{display:none}
+.bf-save{align-self:start;justify-self:start}.bf-save span{min-height:42px;font-size:.84rem}
+.bf-sub{border:1.5px solid var(--border);border-radius:18px;padding:0 16px}.bf-sub summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}.bf-sub summary::-webkit-details-marker{display:none}
+.bf-sub summary::after{content:"+";margin-left:auto;font-size:1.3rem;opacity:.6}.bf-sub[open] summary::after{content:"\2212"}
+.bf-sub[open]{padding-bottom:16px}.bf-sub .bf-hint{margin:0 0 14px}
+.sg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ba-padov{z-index:1100}
+.ba-pad{width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;background:rgba(var(--bgr-rgb),1);color:rgb(var(--txt-rgb));border-radius:26px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}
+.ba-pad-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 10px}.ba-pad-hd b{display:block;font-family:var(--font-display);font-size:1rem}.ba-pad-hd span{font-size:.8rem;opacity:.65}
+.ba-pad-cv{position:relative;margin:0 14px;height:min(46vh,300px);min-height:200px;border-radius:18px;background:#fff;border:2px dashed rgba(var(--accent-rgb),.5);overflow:hidden}
+.ba-pad-cv canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.ba-pad-line{position:absolute;left:6%;right:6%;bottom:26%;height:1px;background:rgba(11,31,77,.25);pointer-events:none}
+.ba-pad-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa5bb;font-weight:700;pointer-events:none;font-size:1.05rem}.ba-pad-hint[hidden]{display:none}
+.ba-pad-hint.shake{color:var(--err);animation:baShake .35s}
+@keyframes baShake{20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+.ba-pad-ft{display:flex;gap:10px;padding:14px}.ba-pad-ft .pri{flex:1}.ba-pad-ft .ba-btn{min-height:52px}
+@media (max-width:560px){.sg-grid{grid-template-columns:1fr}.ba-padov{padding:0}.ba-pad{height:100%;border-radius:0}.ba-pad-cv{flex:1;height:auto;min-height:220px}.ba-pad-ft{padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}}
+@media (max-height:480px) and (orientation:landscape){.ba-pad-hd{padding:8px 14px 4px}.ba-pad-hd span{display:none}.ba-pad-cv{height:auto;flex:1;min-height:120px}.ba-pad-ft{padding:8px 14px}.ba-pad-ft .ba-btn{min-height:44px}.ba-padov{padding:0}.ba-pad{height:100%;border-radius:0}}
