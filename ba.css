@@ -238,3 +238,43 @@ body.ba-lock{overflow:hidden}
 .bf-pick button.man{border-style:dashed}.bf-pick button.none{color:rgba(var(--txt-rgb),.7)}.bf-pick button.none.on{color:#fff}
 .bf-manual{margin-top:10px}.bf-manual input{width:100%;box-sizing:border-box}
 .bf-pickf{margin-bottom:16px}.bf-pickf:last-child{margin-bottom:0}
+
+/* ===== penyegaran tampilan (ringan, tanpa blur) ===== */
+.ba-ico[data-tn="0"]{background:linear-gradient(135deg,#2563eb,#38bdf8)}
+.ba-ico[data-tn="1"]{background:linear-gradient(135deg,#0d9488,#2dd4bf)}
+.ba-ico[data-tn="2"]{background:linear-gradient(135deg,#ea580c,#fbbf24)}
+.ba-ico[data-tn="3"]{background:linear-gradient(135deg,#7c3aed,#c084fc)}
+.ba-ico[data-tn]{box-shadow:0 8px 16px -10px rgba(var(--txt-rgb),.55)}
+a.ba-type:hover,a.ba-type:focus-visible{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 28px -18px rgba(var(--accent-rgb),.7)}
+a.ba-type:active{transform:scale(.985)}
+.ba-type.is-soon{padding:16px 18px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;background:transparent;border-style:dashed;opacity:.85}
+.ba-type.is-soon .ba-ico{width:40px;height:40px;border-radius:13px;background:rgba(var(--txt-rgb),.12);color:rgba(var(--txt-rgb),.55);box-shadow:none}
+.ba-type.is-soon b{flex:1 1 120px}.ba-type.is-soon .ba-desc{flex:1 1 100%;font-size:.84rem}
+.ba-drafts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.ba-draft{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;border:1.5px solid rgba(245,158,11,.45);background:rgba(245,158,11,.1);color:inherit;text-decoration:none;font-size:.88rem;min-height:48px}
+.ba-draft b{display:block}.ba-draft small{opacity:.75}
+.ba-draft-ic{width:34px;height:34px;border-radius:11px;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ba-prevr{display:flex;align-items:center;gap:8px}
+.ba-zoom{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1.5px solid var(--border);background:var(--card);color:var(--accent);font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+.ba-zoom:hover{border-color:var(--accent)}
+.ba-pages{cursor:zoom-in}
+/* target sentuh lebih nyaman */
+.ba-back{min-height:40px}
+.ba-rec-hd a{display:inline-flex;align-items:center;gap:4px;min-height:40px}
+.bf-quick button,.bf-chip{min-height:40px}
+.bf-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+/* kolom sempit: satu kolom (juga saat HP memakai 'situs desktop') */
+@supports (container-type:inline-size){
+  .bf-card .bf-cb{container-type:inline-size}
+  @container (max-width:430px){.bf-grid{grid-template-columns:1fr}.sg-grid{grid-template-columns:1fr}.sg-grid.three{grid-template-columns:1fr}.bf-r{grid-template-columns:1fr 1fr}.bf-r .bf-rl,.bf-r .bf-rt{grid-column:1/-1}}
+}
+/* riwayat: aksi turun ke bawah bila sempit */
+.ba-item{container-type:inline-size}
+@container (max-width:640px){.ba-item{grid-template-columns:auto minmax(0,1fr)}.ba-item .ba-it-a{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.ba-item .ba-it-a .ba-btn{flex:1 1 auto;justify-content:center}}
+.ba-it-top b{overflow-wrap:anywhere}
+/* tanggal kosong terlihat jelas */
+input[type=date]:invalid,input[type=date][value=""]{color:rgba(var(--txt-rgb),.55)}
+@media (hover:none){a.ba-type:hover{transform:none;box-shadow:none}}
+.ba-type.is-soon{align-content:flex-start;align-self:start}.ba-type.is-soon .ba-go{margin-left:0}
+.ba-ov,.ba-padov{z-index:100000!important}
+@media (max-width:560px){.ba-hero{padding:20px 18px}.ba-hero h1{font-size:1.9rem}.ba-stats{gap:10px}.ba-stats>div{padding:10px 12px}.ba-stats b{font-size:1.5rem}}

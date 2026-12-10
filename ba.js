@@ -738,7 +738,7 @@
         '<div class="bf-grid">' + fld("Mulai tanggal", "tglMulai", { attr: 'type="date"', hint: "" }) + fld("Akhir tanggal", "tglAkhir", { attr: 'type="date"', hint: "" }) + '</div>' +
         '<div class="bf-grid">' + fld("Jumlah hari cuti", "hari", { attr: 'data-num="1" inputmode="numeric" maxlength="3"', ph: "mis. 3", hint: "Yang akan diambil" }) + fld("Sisa cuti", "sisa", { opt: 1, ph: "mis. Tiga Hari", hint: "Diverifikasi HRD Absensi. Boleh dikosongkan." }) + '</div>') +
       card(3, "Pengganti sementara", "Orang yang menggantikan tugas Anda selama cuti.",
-        '<div class="bf-grid">' + fld("Nama pengganti", "pengganti", { attr: 'autocomplete="off"', ph: "mis. KAMIL MUHAMMAD NUR" }) + fld("Jabatan pengganti", "jabPengganti", { ph: "mis. ADMIN GUDANG" }) + '</div>') +
+        '<div class="bf-grid">' + fld("Nama pengganti", "pengganti", { attr: 'autocomplete="off"', ph: "mis. KAMIL M. NUR" }) + fld("Jabatan pengganti", "jabPengganti", { ph: "mis. ADMIN GUDANG" }) + '</div>') +
       card(4, "Keperluan &amp; tanggal permohonan", "Tulis keperluan cuti secara singkat dan jelas.",
         fld("Dengan keperluan cuti", "keperluan", { area: 1, rows: 3, ph: "mis. Keperluan keluarga" }) +
         fld("Tanggal permohonan cuti", "tglMohon", { attr: 'type="date"', hint: "" })) +
@@ -909,15 +909,24 @@
       else if (a === "del" && window.confirm("Hapus BA " + e.nomor + " dari riwayat? Tindakan ini tidak bisa dibatalkan.")) { lsSet(K_HIST, hist().filter(function (x) { return x.id !== id; })); after(); }
     });
   }
+  function draftBar() {
+    var prof = lsGet(K_PROF, {}), h = "";
+    TYPES.forEach(function (t) {
+      if (t.soon) return; var dr = lsGet(K_DRAFT + t.id, null); if (!dr) return;
+      var df = t.defaults(prof), n = 0; Object.keys(dr).forEach(function (k) { var v = dr[k]; if (typeof v === "string" && trim(v) && k !== "urut" && k !== "tanggal" && k !== "tglMohon" && v !== df[k]) n++; });
+      if (n >= 1) h += '<a class="ba-draft" href="#/ba/baru/' + t.id + '"><span class="ba-draft-ic">' + ico("edit", 16) + '</span><span><b>Lanjutkan draf</b><small>' + esc(t.title) + '</small></span>' + ico("arrow", 16) + '</a>';
+    });
+    return h ? '<div class="ba-drafts">' + h + '</div>' : "";
+  }
   function renderHome(el) {
     var all = hist().sort(function (a, b) { return b.createdAt - a.createdAt; }), rec = all.slice(0, 3), live = TYPES.filter(function (t) { return !t.soon; }).length;
     el.innerHTML = '<section class="ba-page"><div class="ba-hero"><div><span class="ba-eyebrow">Modul Administrasi</span><h1>Berita Acara</h1><p>Pilih jenis BA, isi datanya, lalu unduh PDF siap cetak. BA yang sudah selesai tersimpan di Riwayat.</p></div>' +
       '<div class="ba-stats"><div><b>' + all.length + '</b><span>BA selesai</span></div><div><b>' + live + '</b><span>Jenis aktif</span></div></div></div>' + topnav("home") +
       '<h2 class="ba-h2">Pilih jenis BA</h2><div class="ba-types">' + TYPES.map(function (t) {
-        var inner = '<span class="ba-ico">' + ico(t.ic || "file", 24) + '</span><b>' + esc(t.title) + '</b><span class="ba-desc">' + esc(t.desc) + '</span>';
+        var inner = '<span class="ba-ico" data-tn="' + (TYPES.indexOf(t) % 4) + '">' + ico(t.ic || "file", 24) + '</span><b>' + esc(t.title) + '</b><span class="ba-desc">' + esc(t.desc) + '</span>';
         return t.soon ? '<div class="ba-type is-soon" aria-disabled="true">' + inner + '<em class="ba-go soon">Segera hadir</em></div>'
           : '<a class="ba-type" href="#/ba/baru/' + t.id + '">' + inner + '<em class="ba-go">Mulai isi ' + ico("arrow", 16) + '</em></a>';
-      }).join("") + '</div>' +
+      }).join("") + '</div>' + draftBar() +
       (rec.length ? '<div class="ba-rec-hd"><h2 class="ba-h2">Terakhir dibuat</h2><a href="#/ba/riwayat">Lihat semua ' + ico("arrow", 14) + '</a></div><div class="ba-list" id="baRec">' + rec.map(itemHtml).join("") + '</div>' : "") +
       '<p class="ba-note">Jenis BA yang bertanda &ldquo;Segera hadir&rdquo; akan ditambahkan bertahap.</p></section>';
     var r = el.querySelector("#baRec"); if (r) bindItems(r, function () { renderHome(el); });
@@ -946,7 +955,7 @@
       '<div class="ba-tabsw" role="tablist"><button type="button" role="tab" data-pane="form" class="on">' + ico("edit", 16) + 'Isi form</button><button type="button" role="tab" data-pane="prev">' + ico("file", 16) + 'Pratinjau PDF</button></div>' +
       '<div class="ba-split" data-pane="form"><div class="ba-formcol"><div id="baMsg" class="ba-msg" role="status" aria-live="polite" hidden></div>' + t.formHtml() +
       '<div class="bf-actions"><button type="button" class="ba-btn pri lg" data-do="done">' + ico("download", 18) + '<span>' + doneLbl + '</span></button><button type="button" class="ba-btn lg" data-do="share" id="baShare" hidden>' + ico("share", 18) + '<span>Bagikan</span></button></div></div>' +
-      '<aside class="ba-prevcol"><div class="ba-prevcard"><div class="ba-prevhd"><b>Pratinjau PDF</b><span id="baPg"></span></div><div class="ba-pages" id="baPages"></div><p class="bf-hint">Sama persis dengan file PDF yang diunduh.</p></div></aside></div>' +
+      '<aside class="ba-prevcol"><div class="ba-prevcard"><div class="ba-prevhd"><b>Pratinjau PDF</b><span class="ba-prevr"><span id="baPg"></span><button type="button" class="ba-zoom" data-do="zoom" aria-label="Perbesar pratinjau">' + ico("eye", 15) + 'Perbesar</button></span></div><div class="ba-pages" id="baPages"></div><p class="bf-hint">Sama persis dengan file PDF yang diunduh.</p></div></aside></div>' +
       '<div class="bf-bar"><div class="bf-bar-i"><b id="baBarTxt"></b><span>isian wajib</span></div><button type="button" class="ba-btn pri" data-do="done">' + ico("download", 18) + '<span>Unduh PDF</span></button></div></section>';
     root = el;
     var dl = el.querySelector("#baDepo"); if (dl) dl.innerHTML = Object.keys(depos).map(function (k) { return '<option value="' + esc(k) + '">'; }).join("");
@@ -1063,6 +1072,7 @@
       if (b.parentNode && b.parentNode.id === "baDoc") { d.doc = b.getAttribute("data-v"); st.saved = false; saveDraft(); sync(el); return; }
       if (q) { d[q] = b.getAttribute("data-v"); el.querySelector('[data-f="' + q + '"]').value = d[q]; st.saved = false; saveDraft(); sync(el); return; }
       if (act === "man") { var mk = b.getAttribute("data-k"); st.man = st.man || {}; st.man[mk] = true; sync(el); var mi = el.querySelector("#bf_" + mk); if (mi) mi.focus(); return; }
+      if (act === "zoom") { openView(st.t, { data: st.d, nomor: st.t.nomor(st.d), id: "preview" }); return; }
       if (act === "fotopick") { var fi = el.querySelector("#baFotoFile"); if (fi) fi.click(); return; }
       if (act === "fotodel") { d.foto.splice(+b.getAttribute("data-k"), 1); st.saved = false; saveDraft(); sync(el); return; }
       if (act === "sample") { st.man = {}; var s = clone(st.t.sample); if (d.alamat) s.alamat = d.alamat; s.ttd = d.ttd || {}; s.ttdSave = d.ttdSave; st.d = d = s; fillForm(el, d); saveDraft(); msg(el, "Contoh terisi. Ganti dengan data Anda sendiri.", "ok"); sync(el); }
