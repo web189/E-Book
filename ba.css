@@ -278,3 +278,19 @@ input[type=date]:invalid,input[type=date][value=""]{color:rgba(var(--txt-rgb),.5
 .ba-type.is-soon{align-content:flex-start;align-self:start}.ba-type.is-soon .ba-go{margin-left:0}
 .ba-ov,.ba-padov{z-index:100000!important}
 @media (max-width:560px){.ba-hero{padding:20px 18px}.ba-hero h1{font-size:1.9rem}.ba-stats{gap:10px}.ba-stats>div{padding:10px 12px}.ba-stats b{font-size:1.5rem}}
+/* ===== sinkron cloud ===== */
+.ba-navrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0}
+.ba-navrow .ba-nav{margin:0}
+.ba-cloud{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:99px;border:1.5px solid var(--border);background:var(--card);color:rgb(var(--txt-rgb));font:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
+.ba-cloud.ok{border-color:rgba(22,163,74,.5);color:#15803d}.ba-cloud.err{border-color:rgba(220,38,38,.5);color:#b91c1c}.ba-cloud.sync{color:var(--accent)}
+.ba-cloud.sync svg{animation:baShake 1s linear infinite}
+.ba-cl{max-width:560px;width:100%}
+.ba-cl-b{padding:16px 18px 20px;display:grid;gap:12px;overflow:auto;max-height:80vh}
+.ba-cl textarea,.ba-cl input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--field);color:rgb(var(--txt-rgb))}
+.ba-cl .bf-field label,.ba-cl .bf-lab{font-weight:700;font-size:.82rem;display:block;margin-bottom:4px}
+.ba-steps{padding-left:20px;display:grid;gap:8px;font-size:.88rem}
+.ba-code{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font-size:.78rem;overflow:auto;margin:8px 0 0}
+@media (max-width:560px){.ba-cloud{margin-left:0;width:100%;justify-content:center}.ba-cl .bf-grid{grid-template-columns:1fr}}
+.cl-lab{font-weight:700;font-size:.82rem;margin-bottom:-4px}.ba-cl textarea{min-height:84px;resize:vertical}.ba-cl .bf-hint{position:static;display:block;margin:0}
+.ba-cl-b{display:block!important}.ba-cl-b>*{margin:0 0 12px!important}.ba-cl-b>.cl-lab{margin-bottom:6px!important}.ba-cl-b p.bf-hint{line-height:1.45;height:auto!important}
+.ba-cl-b{max-height:calc(100vh - 80px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch}

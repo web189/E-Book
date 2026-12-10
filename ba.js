@@ -168,7 +168,7 @@
   function nomorOf(d) {
     if (trim(d.nomorFull)) return trim(d.nomorFull);
     var dt = pd(d.tanggal);
-    return (trim(d.urut) || "…") + " / " + (trim(d.divisi) || "…") + " / " + (trim(d.kodeDepo) || "…") + " / " + (dt ? ROMAN[dt.getMonth()] : "…") + " / " + (dt ? dt.getFullYear() : "…");
+    return (trim(d.urut) || "…") + "/" + ((trim(d.divisi) + trim(d.kodeDepo)) || "…") + "/KESALAHAN-ADM-DMS/" + (dt ? ROMAN[dt.getMonth()] : "…") + "/" + (dt ? dt.getFullYear() : "…");
   }
   function docName(d) { return d.doc === "BTB / BKB" ? "BTB / BKB" : (d.doc || "BTB"); }
   function ph(v, label) { v = trim(v); return v ? v : "[" + label + "]"; }
@@ -294,6 +294,7 @@
   }
   /* ikon sebaris (gaya garis) */
   var IC = {
+    cloud: "M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z",
     file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h6",
     check: "M5 12.5l4.2 4.2L19 7", eye: "M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z",
     download: "M12 3v12 M7 10.5l5 5 5-5 M4 21h16", edit: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
@@ -324,7 +325,7 @@
   function formSalah() {
     return card(1, "Nomor &amp; tanggal", "Nomor BA terbentuk otomatis dan bisa diubah.",
       '<div class="bf-grid">' + fld("Tanggal BA", "tanggal", { attr: 'type="date"', hint: "" }) + fld("Nomor urut", "urut", { attr: 'inputmode="numeric" maxlength="4"', ph: "001", hint: "Otomatis" }) +
-      fld("Divisi", "divisi", { attr: 'maxlength="8" data-up="1" autocapitalize="characters"', ph: "GDG", cls: "half" }) + fld("Kode depo", "kodeDepo", { attr: 'maxlength="8" data-up="1" autocapitalize="characters"', ph: "TSK", cls: "half" }) + '</div>' +
+      fld("Divisi", "divisi", { attr: 'maxlength="12" data-up="1" autocapitalize="characters"', ph: "GUDANG", cls: "half" }) + fld("Kode depo", "kodeDepo", { attr: 'maxlength="12" data-up="1" autocapitalize="characters"', ph: "TSK", cls: "half" }) + '</div>' +
       '<div class="bf-numbox"><span>Nomor BA</span><b id="baNoVal"></b></div>') +
     card(2, "Data pembuat", "Data diri Anda. Tersimpan otomatis untuk BA berikutnya.",
       '<div class="bf-grid">' + fld("NIK", "nik", { attr: 'inputmode="numeric" autocomplete="off"', ph: "Nomor Induk Karyawan" }) + fld("Nama lengkap", "nama", { attr: 'autocomplete="off"', ph: "Nama sesuai KTP" }) + '</div>' +
@@ -362,11 +363,11 @@
   }
   function defaultsSalah(prof) {
     var p = prof || {};
-    return { tanggal: iso(new Date()), urut: "", urutManual: false, divisi: p.divisi || "GDG", kodeDepo: p.kodeDepo || "", nik: p.nik || "", nama: p.nama || "", jabatan: p.jabatan || "", depo: p.depo || "", kota: p.kota || "", alamat: p.alamat || "",
+    return { tanggal: iso(new Date()), urut: "", urutManual: false, divisi: p.divisi && p.divisi !== "GDG" ? p.divisi : "GUDANG", kodeDepo: p.kodeDepo && p.kodeDepo !== "PRG" ? p.kodeDepo : "PARUNG", nik: p.nik || "", nama: p.nama || "", jabatan: p.jabatan || "", depo: p.depo || "", kota: p.kota || "", alamat: p.alamat || "",
       jenis: "revisi", doc: "BTB", kolom: [], transaksi: [], noId: "", tglDoc: "", tidakSesuai: "", seharusnya: "", kronologi: "",
       ttd: p.ttdPembuat ? { pembuat: p.ttdPembuat } : {}, ttdSave: true };
   }
-  var SAMPLE = { tanggal: "2026-12-08", urut: "001", urutManual: true, divisi: "GDG", kodeDepo: "PRG", nomorFull: "001/GUDANGPARUNG/KESALAHAN-ADM-DMS/XII/2026", nik: "107535", nama: "Kamil Muhammad Nur", jabatan: "Admin Gudang", depo: "Parung", kota: "Parung",
+  var SAMPLE = { tanggal: "2026-12-08", urut: "001", urutManual: true, divisi: "GUDANG", kodeDepo: "PARUNG", nomorFull: "001/GUDANGPARUNG/KESALAHAN-ADM-DMS/XII/2026", nik: "107535", nama: "Kamil Muhammad Nur", jabatan: "Admin Gudang", depo: "Parung", kota: "Parung",
     alamat: "Jl. Raya Parung Desa Jabon Mekar Rt 003/Rw 002 KM 19 Kec. Parung Kab. Bogor  16330",
     jenis: "revisi", doc: "BTB", kolom: ["Keterangan"], transaksi: ["Mutasi"], noId: "281-0002333", tglDoc: "2026-12-03", tidakSesuai: "283-0001390 | DESNADI | D 9363 YA", seharusnya: "283-0001394 | DESNADI | D 9363 YA",
     kronologi: "Kesalahan Input pada ID BTB Mutasi" };
@@ -812,11 +813,12 @@
     if (lsSet(K_HIST, h)) lsSet("lp_ba_seed1", 1);
   }
   function hist() { seed(); var h = lsGet(K_HIST, []); return Array.isArray(h) ? h : []; }
+  function normK(v) { v = trim(v); return v === "GDG" ? "GUDANG" : v === "PRG" ? "PARUNG" : v; }
   function nextUrut(t, d) {
     var dt = pd(d.tanggal), yr = dt ? dt.getFullYear() : 0, mx = 0;
     hist().forEach(function (e) {
       var x = e.data || {}, xd = pd(x.tanggal);
-      if (e.jenis === t.id && x.divisi === d.divisi && x.kodeDepo === d.kodeDepo && xd && xd.getFullYear() === yr) { var n = parseInt(x.urut, 10); if (n > mx) mx = n; }
+      if (e.jenis === t.id && normK(x.divisi) === normK(d.divisi) && normK(x.kodeDepo) === normK(d.kodeDepo) && xd && xd.getFullYear() === yr) { var n = parseInt(x.urut, 10); if (n > mx) mx = n; }
     });
     return ("00" + (mx + 1)).slice(-3);
   }
@@ -886,9 +888,124 @@
 
   /* ---------- halaman ---------- */
   var root, st = {};
+  /* ---------- sinkron riwayat ke Firebase (Firestore REST, tanpa library) ---------- */
+  var K_FB = "lp_ba_fb", K_SYNC = "lp_ba_sync";
+  var FB_DEF = { apiKey: "AIzaSyD2454H3FPXxJEStWTVPFPd5YOKSyswTGw", projectId: "e-book-86052" };
+  var Cloud = (function () {
+    var busy = false, timer = 0, state = { s: "off", t: 0, m: "" }, self = { cb: null };
+    function cfg() { var c = lsGet(K_FB, null); if (!c || !c.email || !c.password) return null; c.apiKey = c.apiKey || FB_DEF.apiKey; c.projectId = c.projectId || FB_DEF.projectId; return c; }
+    function jf(url, opt) {
+      return fetch(url, opt).then(function (r) {
+        return r.text().then(function (tx) {
+          var j = {}; try { j = tx ? JSON.parse(tx) : {}; } catch (x) { j = {}; }
+          if (!r.ok) { var e = new Error((j.error && (j.error.message || j.error.status)) || ("HTTP " + r.status)); e.code = r.status; throw e; }
+          return j;
+        });
+      });
+    }
+    function token(c) {
+      var t = c.tok;
+      if (t && t.exp > Date.now() + 60000) return Promise.resolve(t.id);
+      var p = t && t.refresh ? jf("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(c.apiKey), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(t.refresh) })
+        .then(function (j) { return { id: j.id_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in) * 1000 }; }) : Promise.reject(new Error("x"));
+      return p.catch(function () {
+        return jf("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(c.apiKey), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: c.email, password: c.password, returnSecureToken: true }) })
+          .then(function (j) { return { id: j.idToken, refresh: j.refreshToken, exp: Date.now() + (+j.expiresIn) * 1000 }; });
+      }).then(function (tk) { c.tok = tk; lsSet(K_FB, c); return tk.id; });
+    }
+    function base(c) { return "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(c.projectId) + "/databases/(default)/documents/ba_history"; }
+    function listAll(c, tk) {
+      var out = [];
+      function page(pt) {
+        return jf(base(c) + "?pageSize=100" + (pt ? "&pageToken=" + encodeURIComponent(pt) : ""), { headers: { Authorization: "Bearer " + tk } }).then(function (j) {
+          (j.documents || []).forEach(function (d) { out.push(d); });
+          return j.nextPageToken ? page(j.nextPageToken) : out;
+        });
+      }
+      return page("");
+    }
+    function put(c, tk, id, e, dead) {
+      var f = { updatedAt: { integerValue: String(e.updatedAt || Date.now()) }, deleted: { booleanValue: !!dead }, jenis: { stringValue: String(e.jenis || "") } };
+      if (!dead) f.json = { stringValue: JSON.stringify(e) };
+      return jf(base(c) + "/" + encodeURIComponent(id), { method: "PATCH", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify({ fields: f }) });
+    }
+    function paint() {
+      var txt, cls = state.s;
+      if (state.s === "off") txt = "Sinkron ke cloud"; else if (state.s === "sync") txt = "Menyinkronkan…";
+      else if (state.s === "ok") txt = "Tersinkron " + two(new Date(state.t).getHours()) + ":" + two(new Date(state.t).getMinutes()); else txt = "Gagal sinkron";
+      [].forEach.call(document.querySelectorAll(".ba-cloud"), function (b) { b.className = "ba-cloud " + cls; b.title = state.m || txt; var s = b.querySelector("span"); if (s) s.textContent = txt; });
+    }
+    function run() {
+      var c = cfg(); if (!c) { state = { s: "off", t: 0, m: "" }; paint(); return Promise.resolve(false); }
+      if (busy) return Promise.resolve(false);
+      busy = true; state = { s: "sync", t: 0, m: "" }; paint();
+      var changed = false;
+      return token(c).then(function (tk) {
+        return listAll(c, tk).then(function (docs) {
+          var S = lsGet(K_SYNC, null) || { m: {}, tomb: [] }, local = hist(), by = {}, rem = {}, pushes = [];
+          local.forEach(function (e) { by[e.id] = e; });
+          docs.forEach(function (d) {
+            var id = decodeURIComponent(d.name.split("/").pop()), f = d.fields || {}, ut = f.updatedAt ? +(f.updatedAt.integerValue || 0) : 0, dead = f.deleted && f.deleted.booleanValue;
+            rem[id] = ut;
+            if (dead) { if (by[id] && (by[id].updatedAt || 0) <= ut) { local = local.filter(function (x) { return x.id !== id; }); delete by[id]; changed = true; } S.m[id] = ut; return; }
+            var ent = null; try { ent = JSON.parse(f.json.stringValue); } catch (x) { ent = null; }
+            if (!ent || !ent.id || !ent.data) return;
+            if (!by[id]) { local.push(ent); by[id] = ent; changed = true; S.m[id] = ut; }
+            else if ((ent.updatedAt || 0) > (by[id].updatedAt || 0)) { local[local.indexOf(by[id])] = ent; by[id] = ent; changed = true; S.m[id] = ut; }
+          });
+          local.forEach(function (e) { if (!(rem[e.id] >= (e.updatedAt || 0)) && S.m[e.id] !== e.updatedAt) pushes.push(put(c, tk, e.id, e, false).then(function () { S.m[e.id] = e.updatedAt; })); });
+          (S.tomb || []).forEach(function (t) { pushes.push(put(c, tk, t.id, { updatedAt: t.t, jenis: "" }, true)); });
+          return Promise.all(pushes).then(function () { S.tomb = []; lsSet(K_HIST, local); lsSet(K_SYNC, S); });
+        });
+      }).then(function () { state = { s: "ok", t: Date.now(), m: "" }; }, function (e) {
+        var m = String(e && e.message || e); if (c.tok) { c.tok = null; lsSet(K_FB, c); }
+        state = { s: "err", t: 0, m: m }; throw e;
+      }).then(function () { busy = false; paint(); if (changed && self.cb) self.cb(); return true; }, function (e) { busy = false; paint(); return false; });
+    }
+    self.run = run; self.cfg = cfg; self.paint = paint; self.state = function () { return state; };
+    self.kick = function () { if (!cfg()) return; clearTimeout(timer); timer = setTimeout(run, 700); };
+    self.tomb = function (id) { if (!cfg()) return; var S = lsGet(K_SYNC, null) || { m: {}, tomb: [] }; S.tomb = (S.tomb || []).filter(function (t) { return t.id !== id; }); S.tomb.push({ id: id, t: Date.now() }); lsSet(K_SYNC, S); };
+    window.addEventListener("online", function () { if (document.querySelector(".ba-cloud")) run(); });
+    return self;
+  })();
+  function cloudChip() { return '<button type="button" class="ba-cloud off" data-do="cloud">' + ico("cloud", 16) + '<span>Sinkron ke cloud</span></button>'; }
+  function openCloud(done) {
+    var c = lsGet(K_FB, {}) || {}, ov = document.createElement("div"); ov.className = "ba-ov"; c.apiKey = c.apiKey || FB_DEF.apiKey; c.projectId = c.projectId || FB_DEF.projectId;
+    ov.innerHTML = '<div class="ba-ov-box ba-cl" role="dialog" aria-modal="true" aria-label="Sinkron Firebase"><div class="ba-ov-bar"><b>Sinkron riwayat ke Firebase</b><span><button type="button" class="ba-btn sm" data-o="x">Tutup</button></span></div>' +
+      '<div class="ba-cl-b"><p class="bf-hint">Riwayat BA disimpan di Firestore milik akun Google Anda, sehingga sama di semua HP dan PC. API key dan Project ID sudah terisi. Di setiap perangkat cukup isi email dan kata sandi akun sinkron.</p>' +
+      '<div class="cl-lab">Tempel firebaseConfig <i class="bf-opt">opsional</i></div><textarea id="clCfg" rows="3" placeholder="const firebaseConfig = { apiKey: &quot;...&quot;, projectId: &quot;...&quot; ... }"></textarea>' +
+      '<div class="bf-grid"><div class="bf-field"><label>API key</label><input id="clKey" autocomplete="off" value="' + esc(c.apiKey || "") + '"></div><div class="bf-field"><label>Project ID</label><input id="clPid" autocomplete="off" autocapitalize="none" value="' + esc(c.projectId || "") + '"></div>' +
+      '<div class="bf-field"><label>Email akun sinkron</label><input id="clMail" type="email" autocomplete="off" autocapitalize="none" value="' + esc(c.email || "") + '"></div><div class="bf-field"><label>Kata sandi</label><input id="clPw" type="password" autocomplete="off" value="' + esc(c.password || "") + '"></div></div>' +
+      '<div id="clMsg" class="ba-msg" hidden></div><div class="bf-btnrow"><button type="button" class="ba-btn pri" data-o="save">' + ico("cloud", 16) + '<span>Simpan &amp; uji koneksi</span></button><button type="button" class="ba-btn ghost" data-o="off">Putuskan</button></div>' +
+      '<details class="bf-sub"><summary>Panduan membuat Firebase (sekali saja, gratis)</summary><ol class="ba-steps"><li>Buka <b>console.firebase.google.com</b>, masuk dengan akun Google baru, lalu <b>Create project</b>.</li><li>Menu <b>Build &gt; Authentication &gt; Get started</b>, aktifkan <b>Email/Password</b>, lalu <b>Add user</b> (buat email dan sandi sinkron, contoh sync@lokonprima.com).</li><li>Menu <b>Build &gt; Firestore Database &gt; Create database</b> (mode production, lokasi asia-southeast2 / Jakarta).</li><li>Tab <b>Rules</b>, ganti dengan aturan di bawah, lalu <b>Publish</b>.</li><li><b>Project settings &gt; General &gt; Your apps &gt; Web (&lt;/&gt;)</b>, daftarkan aplikasi, salin <b>firebaseConfig</b>, tempel di kolom atas.</li></ol><pre class="ba-code">rules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{db}/documents {\n    match /ba_history/{id} {\n      allow read, write: if request.auth != null;\n    }\n  }\n}</pre></details>' +
+      '<p class="bf-hint">Email dan sandi tersimpan di browser perangkat ini saja. Isi dengan akun khusus sinkron, bukan akun pribadi.</p></div></div>';
+    document.body.appendChild(ov); document.body.classList.add("ba-lock");
+    function g(id) { return ov.querySelector("#" + id); }
+    function close() { document.body.removeChild(ov); document.body.classList.remove("ba-lock"); }
+    function cm(t, k) { var m = g("clMsg"); m.className = "ba-msg " + (k || "ok"); m.innerHTML = t; m.hidden = !t; }
+    g("clCfg").addEventListener("input", function (e) {
+      var v = e.target.value, a = /apiKey["']?\s*:\s*["']([^"']+)["']/.exec(v), p = /projectId["']?\s*:\s*["']([^"']+)["']/.exec(v);
+      if (a) g("clKey").value = a[1]; if (p) g("clPid").value = p[1];
+    });
+    ov.addEventListener("click", function (k) {
+      var b = k.target.closest ? k.target.closest("[data-o]") : null, o = b && b.getAttribute("data-o");
+      if (k.target === ov || o === "x") { close(); return; }
+      if (o === "off") { lsDel(K_FB); lsDel(K_SYNC); Cloud.paint(); cm("Sinkron diputuskan. Riwayat di perangkat ini tetap ada.", "ok"); return; }
+      if (o === "save") {
+        var n = { apiKey: trim(g("clKey").value), projectId: trim(g("clPid").value), email: trim(g("clMail").value), password: g("clPw").value };
+        if (!n.apiKey || !n.projectId || !n.email || !n.password) { cm("Lengkapi API key, Project ID, email, dan kata sandi.", "err"); return; }
+        lsSet(K_FB, n); lsDel(K_SYNC); cm("Menguji koneksi…", "ok");
+        Cloud.run().then(function (okk) {
+          var s = Cloud.state();
+          if (okk) { cm("<b>Terhubung.</b> Riwayat sudah disinkronkan.", "ok"); if (done) done(); }
+          else cm("Gagal terhubung: <b>" + esc(s.m || "periksa koneksi") + "</b>. Pastikan Email/Password aktif, user sudah dibuat, dan Rules Firestore sudah dipublikasikan.", "err");
+        });
+      }
+    });
+  }
   function topnav(tab) {
     var n = hist().length;
-    return '<nav class="ba-nav" aria-label="Menu BA"><a href="#/ba"' + (tab === "home" ? ' class="on" aria-current="page"' : "") + '>' + ico("plus", 16) + '<span>Buat BA</span></a><a href="#/ba/riwayat"' + (tab === "riwayat" ? ' class="on" aria-current="page"' : "") + '>' + ico("clock", 16) + '<span>Riwayat</span>' + (n ? '<i>' + n + '</i>' : "") + '</a></nav>';
+    return '<div class="ba-navrow">' + '<nav class="ba-nav" aria-label="Menu BA"><a href="#/ba"' + (tab === "home" ? ' class="on" aria-current="page"' : "") + '>' + ico("plus", 16) + '<span>Buat BA</span></a><a href="#/ba/riwayat"' + (tab === "riwayat" ? ' class="on" aria-current="page"' : "") + '>' + ico("clock", 16) + '<span>Riwayat</span>' + (n ? '<i>' + n + '</i>' : "") + '</a></nav>' + cloudChip() + '</div>';
   }
   function fmtStamp(ms) { var d = new Date(ms); return two(d.getDate()) + " " + MONTHS[d.getMonth()].slice(0, 3) + " " + d.getFullYear() + ", " + two(d.getHours()) + ":" + two(d.getMinutes()); }
   function itemHtml(e) {
@@ -906,7 +1023,7 @@
       else if (a === "view") openView(t, e);
       else if (a === "edit") location.hash = "#/ba/ubah/" + id;
       else if (a === "dup") { var d = clone(e.data); d.tanggal = iso(new Date()); d.urutManual = false; d.urut = ""; d.urut = nextUrut(t, d); if (t.dupClear) t.dupClear(d); lsSet(K_DRAFT + t.id, d); location.hash = "#/ba/baru/" + t.id; }
-      else if (a === "del" && window.confirm("Hapus BA " + e.nomor + " dari riwayat? Tindakan ini tidak bisa dibatalkan.")) { lsSet(K_HIST, hist().filter(function (x) { return x.id !== id; })); after(); }
+      else if (a === "del" && window.confirm("Hapus BA " + e.nomor + " dari riwayat? Tindakan ini tidak bisa dibatalkan.")) { lsSet(K_HIST, hist().filter(function (x) { return x.id !== id; })); Cloud.tomb(id); Cloud.kick(); after(); }
     });
   }
   function draftBar() {
@@ -944,6 +1061,7 @@
       d = ext(t.defaults(prof), lsGet(K_DRAFT + t.id, {}));
       if (!d.urut) d.urut = nextUrut(t, d);
     }
+    if (!editId && t.id === "salah-input-dms" && (d.divisi === "GDG" || d.kodeDepo === "PRG")) { d.divisi = normK(d.divisi); d.kodeDepo = normK(d.kodeDepo); if (!d.urutManual) d.urut = nextUrut(t, d); }
     if (!d.ttd) d.ttd = {};
     st = { t: t, d: d, editId: editId || null, timer: 0, showErr: false };
     var depos = {}; hist().forEach(function (e) { if (e.data && e.data.depo) depos[e.data.depo] = 1; }); if (prof.depo) depos[prof.depo] = 1;
@@ -1138,7 +1256,7 @@
     if (st.editId) for (i = 0; i < list.length; i++) if (list[i].id === st.editId) e = list[i];
     if (e) { e.data = clone(d); e.nomor = t.nomor(d); e.updatedAt = now; }
     else { e = { id: uid(), jenis: t.id, status: "selesai", createdAt: now, updatedAt: now, nomor: t.nomor(d), data: clone(d) }; list.push(e); }
-    var ok = lsSet(K_HIST, list);
+    var ok = lsSet(K_HIST, list); Cloud.kick();
     lsSet(K_PROF, t.saveProf(d, lsGet(K_PROF, {})));
     download(makePdf(t, d), fname(t, d));
     st.editId = e.id; st.saved = true; st.showErr = false; lsDel(K_DRAFT + t.id); markInvalid(el);
@@ -1157,7 +1275,7 @@
       (liveTypes.length > 1 ? '<select id="bhJ" aria-label="Jenis BA"><option value="">Semua jenis</option>' + liveTypes.map(function (t) { return '<option value="' + t.id + '">' + esc(t.title) + '</option>'; }).join("") + '</select>' : "") +
       '<button type="button" class="ba-btn sm" id="bhExp">' + ico("download", 16) + '<span>Ekspor</span></button><button type="button" class="ba-btn sm" id="bhImp">' + ico("upload", 16) + '<span>Impor</span></button><input type="file" id="bhFile" accept=".json,application/json" hidden></div>' +
       '<div id="baMsg" class="ba-msg" role="status" aria-live="polite" hidden></div><div class="ba-list" id="bhList"></div>' +
-      '<p class="ba-note">Riwayat tersimpan di browser perangkat ini dan tidak otomatis muncul di perangkat lain. Pakai Ekspor / Impor untuk memindahkannya.</p></section>';
+      '<p class="ba-note">Riwayat tersimpan di browser perangkat ini. Aktifkan <b>Sinkron ke cloud</b> (tombol di atas) agar sama di semua perangkat, atau pakai Ekspor / Impor untuk cadangan manual.</p></section>';
     root = el;
     function list() {
       var q = st.q.toLowerCase(), h = hist().filter(function (e) {
@@ -1188,7 +1306,7 @@
             if (!it || !it.id || !it.data || !typeOf(it.jenis)) return;
             if (!by[it.id]) { cur.push(it); by[it.id] = it; add++; } else if ((it.updatedAt || 0) > (by[it.id].updatedAt || 0)) { cur[cur.indexOf(by[it.id])] = it; by[it.id] = it; upd++; }
           });
-          lsSet(K_HIST, cur); list(); msg(el, "Impor selesai: " + add + " BA baru, " + upd + " diperbarui.", "ok");
+          lsSet(K_HIST, cur); Cloud.kick(); list(); msg(el, "Impor selesai: " + add + " BA baru, " + upd + " diperbarui.", "ok");
         } catch (x) { msg(el, "Berkas cadangan tidak valid.", "err"); }
       };
       fr.readAsText(f); e.target.value = "";
@@ -1210,13 +1328,20 @@
   }
 
   function render(el, view, p) {
-    root = el;
+    root = el; Cloud.cb = null;
+    setTimeout(function () {
+      if (view === "riwayat") Cloud.cb = function () { if (document.getElementById("bhList")) renderHist(el); };
+      else if (view !== "form" && view !== "edit") Cloud.cb = function () { if (document.getElementById("baRec") || document.querySelector(".ba-types")) renderHome(el); };
+      Cloud.paint(); Cloud.run();
+    }, 60);
     if (view === "riwayat") renderHist(el);
     else if (view === "form") renderForm(el, p && p.jenis);
     else if (view === "edit") { var ent = null; hist().forEach(function (x) { if (x.id === (p && p.id)) ent = x; }); renderForm(el, ent ? ent.jenis : "", p && p.id); }
     else renderHome(el);
   }
   document.addEventListener("click", function (e) {
+    var cb = e.target.closest && e.target.closest('[data-do="cloud"]');
+    if (cb && cb.classList.contains("ba-cloud")) { e.preventDefault(); openCloud(function () { if (Cloud.cb) Cloud.cb(); }); return; }
     var a = e.target.closest && e.target.closest('a[href^="#/ba"]'); if (!a) return;
     var d = document.getElementById("mobileDrawer"); if (d) d.classList.remove("open");
     var h = document.getElementById("hamburgerBtn"); if (h) h.setAttribute("aria-expanded", "false");
