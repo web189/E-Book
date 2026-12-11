@@ -267,7 +267,7 @@
     if (IOS) s = ["Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas) di Safari.", "Pilih <b>Tambah ke Layar Utama</b>.", "Ketuk <b>Tambah</b> — ikon aplikasi muncul di layar HP."];
     else if (ANDROID) s = ["Ketuk menu <b>⋮</b> di pojok kanan atas Chrome.", "Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.", "Ketuk <b>Instal</b>."];
     else if (FIREFOX) s = ["Firefox di komputer belum mendukung pemasangan aplikasi.", "Buka situs ini lewat <b>Chrome</b> atau <b>Edge</b>, lalu pasang dari sana."];
-    else s = ["Klik ikon <b>Instal</b> (monitor dengan panah) di sisi kanan kolom alamat.", "Atau buka menu <b>⋮</b> → <b>Instal LP-MODUL</b> / <b>Simpan dan bagikan → Instal sebagai aplikasi</b>.", "Klik <b>Instal</b> — ikon muncul di Desktop &amp; Start Menu."];
+    else s = ["Klik ikon <b>Instal</b> (monitor dengan panah) di sisi kanan kolom alamat.", "Atau buka menu <b>⋮</b> → <b>Instal LP Sistem Modul</b> / <b>Simpan dan bagikan → Instal sebagai aplikasi</b>.", "Klik <b>Instal</b> — ikon muncul di Desktop &amp; Start Menu."];
     return '<ol class="pw-steps"><li>' + s.join("</li><li>") + "</li></ol>" +
       (WIN7 ? '<p class="pw-note">Windows 7: gunakan Chrome versi 109 (versi terakhir yang mendukung Windows 7).</p>' : '<p class="pw-note">Sudah terpasang? Buka dari layar utama / Start Menu.</p>');
   }
@@ -278,7 +278,7 @@
       '<div class="pw-sheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle">' +
       '<button type="button" class="pw-x" aria-label="Tutup">✕</button>' +
       '<div class="pw-app"><img src="assets/icons/logo-dms.webp" alt=""></div>' +
-      '<h2 id="pwTitle">Pasang LP-MODUL</h2>' +
+      '<h2 id="pwTitle">Pasang LP Sistem Modul</h2>' +
       '<p class="pw-sub">Jadikan aplikasi di HP atau komputer Windows. Buka sekali tekan, tanpa mengetik alamat.</p>' +
       '<ul class="pw-perks"><li>\u2713 Buka cepat</li><li>\u2713 Bisa offline</li><li>\u2713 Update otomatis</li></ul>' +
       '<div id="pwBody"></div></div>';
@@ -329,7 +329,7 @@
     banner = el("div", "pw-banner");
     banner.setAttribute("role", "dialog");
     banner.innerHTML = '<div class="pw-app"><img src="assets/icons/logo-dms.webp" alt=""></div>' +
-      '<div class="tx"><b>Pasang aplikasi LP-MODUL</b><span class="t">Buka cepat &amp; bisa offline</span></div>' +
+      '<div class="tx"><b>Pasang aplikasi LP Sistem Modul</b><span class="t">Buka cepat &amp; bisa offline</span></div>' +
       '<div class="ac"><button type="button" class="ok">Pasang</button><button type="button" class="no">Nanti</button></div>';
     doc.body.appendChild(banner);
     banner.querySelector(".ok").addEventListener("click", onInstallClick);

@@ -1,6 +1,6 @@
 {
-  "name": "LP-MODUL 2026 - Sistem Modul v.07",
-  "short_name": "LP-MODUL",
+  "name": "LP - Sistem Modul v.07 benyoriki.com",
+  "short_name": "LP Modul",
   "description": "Modul materi pelatihan digital untuk admin GDNG PRG 2026 — bisa diakses dan dipasang seperti aplikasi di HP maupun komputer.",
   "start_url": "./index.html",
   "scope": "./",

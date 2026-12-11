@@ -1,0 +1,179 @@
+/* ==========================================================================
+   UI 34 — "Nav Dock 2026"  (menu & header PC, dimuat paling akhir)
+   --------------------------------------------------------------------------
+   Hanya aktif di layar >= 1280px (PC / laptop). HP & tablet TIDAK berubah.
+   Isi        : garis aksen gradien di atas header, merek + chip developer,
+                menu berupa "dock" kapsul dengan ikon berwarna, tab aktif
+                gradien bercahaya, kolom pencarian bergaya command-bar,
+                dropdown kartu dengan ikon / nomor + keterangan.
+   Ringan     : TANPA backdrop-filter, blur, filter, :has, color-mix, nesting.
+                Aman Windows 7 (Chrome 109).
+   Kembali    : hapus baris <link ... ui34.css> di index.html dan sw.js.
+   ========================================================================== */
+
+/* elemen tambahan hanya tampil di PC */
+.nav-search-txt,.nav-search-kbd{display:none;}
+
+@media (min-width:1280px){
+
+:root:root{--nv-hover:#FFFFFF; --nv-dock:var(--p-wash-2); --nv-ico:var(--p-blue);}
+:root[data-theme="dark"]{--nv-hover:#16244A; --nv-dock:#0A1226; --nv-ico:#7DB6FF;}
+
+/* ---------- HEADER: garis aksen + bayangan halus ---------- */
+:root:root .site-header{position:sticky; background:var(--p-card);}
+:root:root .site-header::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:3px; z-index:2; pointer-events:none;
+  background:linear-gradient(90deg,#1456F0 0%,#10B5E6 52%,#6C4BF4 100%);
+}
+:root:root .site-header.is-scrolled{box-shadow:0 18px 34px -26px rgba(8,19,48,.6);}
+
+/* merek */
+:root:root .logo-mark{box-shadow:0 0 0 1px var(--p-line),0 6px 16px -8px rgba(20,86,240,.55);}
+:root:root .logo-text strong{letter-spacing:-.01em;}
+:root:root .dev-credit{
+  display:inline-flex; align-items:center; gap:7px; padding:5px 13px 5px 11px; margin-left:2px;
+  border:1px solid var(--p-line); border-left:1px solid var(--p-line); border-radius:999px;
+  background:var(--nv-dock); font-size:.72rem; line-height:1.2; color:var(--p-mute);
+}
+:root:root .dev-credit::before{
+  content:""; width:7px; height:7px; border-radius:50%; flex:0 0 auto;
+  background:linear-gradient(135deg,#10B5E6,#1456F0); box-shadow:0 0 0 3px rgba(20,86,240,.16);
+}
+:root:root .dev-credit:hover{border-color:var(--p-blue); color:var(--p-ink);}
+
+/* ---------- DOCK MENU ---------- */
+:root:root .main-nav{
+  height:44px; margin:0 0 6px; padding:4px; gap:3px; box-sizing:border-box;
+  border:1px solid var(--p-line); border-radius:16px; background:var(--nv-dock);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(8,19,48,.04);
+}
+:root[data-theme="dark"] .main-nav{box-shadow:inset 0 1px 0 rgba(255,255,255,.04);}
+
+:root:root .nav-link{
+  position:relative; height:34px; padding:0 13px 0 11px; gap:7px; border-radius:12px; box-sizing:border-box;
+  font-size:.85rem; font-weight:650; letter-spacing:-.003em; color:var(--p-text); background:transparent;
+  transition:background-color .16s,color .16s,box-shadow .16s,transform .16s;
+}
+:root:root .nav-link .nav-ico{flex:0 0 auto; color:var(--nv-ico); opacity:.9; transition:color .16s,transform .2s;}
+:root:root .nav-link .nav-txt{white-space:nowrap;}
+:root:root .nav-link:hover,
+:root:root .nav-dropdown.open .nav-dropdown-btn{
+  color:var(--p-ink); background:var(--nv-hover);
+  box-shadow:0 0 0 1px var(--p-line),0 8px 16px -10px rgba(16,44,110,.5);
+}
+:root:root .nav-link:hover .nav-ico{transform:translateY(-1px) scale(1.08);}
+:root:root .nav-dropdown.open .nav-dropdown-btn{color:var(--p-blue); box-shadow:0 0 0 1px var(--p-blue),0 10px 20px -12px rgba(20,86,240,.65);}
+:root:root .nav-dropdown .nav-caret{opacity:.55; transition:transform .22s,opacity .16s;}
+:root:root .nav-dropdown.open .nav-caret{transform:rotate(180deg); opacity:1;}
+:root:root .nav-link:focus-visible{outline:3px solid var(--p-aqua); outline-offset:1px;}
+
+/* tab aktif: gradien + cahaya */
+:root:root .nav-link.active,
+:root:root .nav-link[aria-current="page"]{
+  color:#fff; font-weight:700; background:var(--p-grad-d);
+  box-shadow:0 10px 20px -10px rgba(20,86,240,.85),inset 0 1px 0 rgba(255,255,255,.28);
+}
+:root:root .nav-link.active .nav-ico,
+:root:root .nav-link[aria-current="page"] .nav-ico,
+:root:root .nav-link.active:hover .nav-ico{color:#fff; opacity:1;}
+:root:root .nav-link.active:hover{color:#fff; background:var(--p-grad-d);}
+
+/* tombol beranda: kotak ikon */
+:root:root .nav-icon-link{width:34px; padding:0; justify-content:center;}
+:root:root .nav-icon-link svg{color:var(--nv-ico);}
+:root:root .nav-icon-link.active svg{color:#fff;}
+/* ui30.css memaksa latar tombol beranda dengan !important — ditimpa di sini */
+:root:root .nav-link.nav-icon-link.active{
+  background:var(--p-grad-d) !important; color:#fff;
+  box-shadow:0 10px 20px -10px rgba(20,86,240,.85),inset 0 1px 0 rgba(255,255,255,.28);
+}
+
+/* tautan luar (KS, BKB, BTB, Online): penanda panah halus */
+:root:root .nav-link[target="_blank"]::after{content:"\2197"; font-size:.8em; opacity:.5; margin-left:0;}
+:root:root .nav-link[target="_blank"]:hover::after{opacity:1; color:var(--p-blue);}
+
+/* pencarian: kapsul di ujung kanan dock */
+:root:root .nav-search-btn{
+  margin-left:auto; width:34px; padding:0; justify-content:center; gap:8px;
+  border:1px solid var(--p-line); background:var(--p-card); color:var(--p-mute);
+}
+:root:root .nav-search-btn svg{color:var(--nv-ico);}
+:root:root .nav-search-btn:hover{border-color:var(--p-blue); color:var(--p-blue);}
+
+/* ---------- DROPDOWN: kartu modern ---------- */
+:root:root .nav-dropdown-panel{
+  top:calc(100% + 14px); left:-4px; min-width:330px; border-radius:20px;
+  background:var(--p-card); border:1px solid var(--p-line);
+  box-shadow:0 2px 4px rgba(8,19,48,.05),0 34px 60px -26px rgba(8,19,48,.62);
+}
+:root:root .nav-dropdown-panel-inner{padding:10px; gap:3px; max-height:430px;}
+:root:root .nav-dropdown-panel-inner::before{
+  display:block; padding:6px 10px 8px; font-size:.66rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--p-mute);
+}
+:root:root .nav-dropdown:nth-of-type(1) .nav-dropdown-panel-inner::before{content:"Materi pembelajaran";}
+:root:root .nav-dropdown:nth-of-type(2) .nav-dropdown-panel-inner::before{content:"Saat sistem terhenti";}
+:root:root .nav-dropdown:nth-of-type(3) .nav-dropdown-panel-inner::before{content:"Stock & PO";}
+
+:root:root .nav-dropdown-item{
+  display:flex; align-items:center; gap:12px; padding:9px 10px; border-radius:13px; border:1px solid transparent;
+  font-size:.88rem; font-weight:650; color:var(--p-ink); line-height:1.3;
+  transition:background-color .15s,border-color .15s,color .15s;
+}
+:root:root .nav-dropdown-item:hover{background:var(--p-blue-soft); border-color:var(--p-line); color:var(--p-blue);}
+
+/* nomor otomatis untuk daftar materi */
+:root:root .nav-dropdown:nth-of-type(1) .nav-dropdown-panel-inner{counter-reset:ndi;}
+:root:root .nav-dropdown:nth-of-type(1) .nav-dropdown-item:not(.nav-dropdown-item-all)::before{
+  counter-increment:ndi; content:counter(ndi,decimal-leading-zero);
+  flex:0 0 auto; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:11px;
+  font-size:.74rem; font-weight:800; letter-spacing:.02em; color:var(--p-blue); background:var(--p-blue-soft);
+  box-shadow:inset 0 0 0 1px rgba(20,86,240,.14); transition:background .15s,color .15s;
+}
+:root:root .nav-dropdown:nth-of-type(1) .nav-dropdown-item:not(.nav-dropdown-item-all):hover::before{background:var(--p-grad-d); color:#fff; box-shadow:none;}
+
+/* item dengan ikon + keterangan */
+:root:root .ndi-ico{
+  flex:0 0 auto; width:38px; height:38px; display:flex; align-items:center; justify-content:center; border-radius:12px;
+  color:var(--p-blue); background:var(--p-blue-soft); box-shadow:inset 0 0 0 1px rgba(20,86,240,.14); transition:background .15s,color .15s;
+}
+:root:root .ndi-ico svg{width:19px; height:19px;}
+:root:root .nav-dropdown-item:hover .ndi-ico{background:var(--p-grad-d); color:#fff; box-shadow:none;}
+:root:root .ndi-tx{display:flex; flex-direction:column; gap:2px; min-width:0;}
+:root:root .ndi-tx b{font-size:.88rem; font-weight:700; color:inherit;}
+:root:root .ndi-tx small{font-size:.74rem; font-weight:500; color:var(--p-mute);}
+:root:root .nav-dropdown-item:hover .ndi-tx small{color:var(--p-text);}
+
+/* "Lihat Semua Materi" sebagai tombol penutup */
+:root:root .nav-dropdown-item-all{
+  justify-content:center; margin-top:6px; padding:10px 12px; border-radius:13px; border:1px solid var(--p-line);
+  background:var(--nv-dock); color:var(--p-blue); font-weight:750; font-size:.84rem;
+}
+:root:root .nav-dropdown-item-all:hover{background:var(--p-grad-d); border-color:transparent; color:#fff;}
+:root:root .nav-dropdown-empty{padding:10px 12px;}
+
+/* ---------- LAYAR LEBAR: pencarian penuh dengan teks ---------- */
+@media (min-width:1500px){
+  :root:root .header-inner{max-width:1480px;}
+  :root:root .nav-link{padding:0 13px 0 11px; font-size:.86rem;}
+  :root:root .nav-search-btn{
+    width:190px; padding:0 8px 0 11px; justify-content:flex-start; font-size:.82rem; font-weight:600;
+  }
+  :root:root .nav-search-txt{display:inline; flex:1 1 auto; text-align:left;}
+  :root:root .nav-search-kbd{
+    display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:7px;
+    font:700 .72rem/1 inherit; font-family:inherit; color:var(--p-mute); background:var(--nv-dock); border:1px solid var(--p-line-2);
+  }
+}
+/* laptop kecil (1280–1400): sedikit lebih rapat agar semua menu muat satu baris */
+@media (max-width:1400px){
+  :root:root .nav-link{padding:0 10px 0 9px; gap:6px; font-size:.82rem;}
+  :root:root .nav-icon-link{padding:0; width:34px;}
+  :root:root .main-nav{gap:2px;}
+}
+
+}/* akhir @media (min-width:1280px) */
+
+/* hormati pengguna yang mengurangi gerakan */
+@media (prefers-reduced-motion:reduce){
+  :root:root .nav-link,:root:root .nav-link .nav-ico,:root:root .nav-caret{transition:none;}
+}
