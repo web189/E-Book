@@ -8,7 +8,7 @@
   color:#EAF3FF; font-family:'Plus Jakarta Sans','Segoe UI',Tahoma,Arial,sans-serif;
   background-color:#030A1C;
   background-image:
-    radial-gradient(620px 460px at 50% 36%,rgba(31,107,255,.40),transparent 70%),
+    radial-gradient(760px 560px at 50% 38%,rgba(40,125,255,.62),transparent 72%),
     radial-gradient(420px 300px at 85% 100%,rgba(34,211,238,.16),transparent 70%),
     linear-gradient(180deg,#061433 0%,#030A1C 60%,#02060F 100%);
   transition:opacity .35s ease,transform .35s ease;
@@ -45,14 +45,24 @@
 
 .sp-logo{
   position:absolute; left:50%; top:50%; width:176px; height:176px; margin:-88px 0 0 -88px; border-radius:50%;
-  background:radial-gradient(circle,rgba(205,232,255,.95) 0%,rgba(120,185,255,.78) 38%,rgba(50,120,235,.5) 62%,rgba(31,107,255,0) 74%);
+  background:radial-gradient(circle,rgba(205,240,255,.95) 0%,rgba(110,190,255,.85) 26%,rgba(40,120,255,.65) 50%,rgba(20,70,190,.32) 68%,transparent 74%);
+  box-shadow:0 0 38px 10px rgba(70,160,255,.75),0 0 90px 30px rgba(34,140,255,.45),0 0 170px 60px rgba(34,211,238,.22);
   display:flex; align-items:center; justify-content:center;
 }
-.sp-logo img{width:150px; height:150px; display:block; animation:spPop .7s ease-out both;}
-/* halo terang di belakang logo (gradasi), ringan: hanya gradient, tanpa blur */
-.sp-logo::before{content:""; position:absolute; left:50%; top:50%; width:250%; height:250%; margin:-125% 0 0 -125%; border-radius:50%; pointer-events:none;
-  background:radial-gradient(circle,rgba(110,185,255,.55) 0%,rgba(60,130,255,.28) 30%,rgba(31,107,255,.1) 50%,transparent 66%);}
-.sp-logo img{position:relative; z-index:1; filter:none;}
+/* halo besar berdenyut di belakang logo (transform + opacity saja) */
+.sp-logo::before,.sp-logo::after{content:""; position:absolute; left:50%; top:50%; border-radius:50%; pointer-events:none;}
+.sp-logo::before{
+  width:330px; height:330px; margin:-165px 0 0 -165px; z-index:-1;
+  background:radial-gradient(circle,rgba(120,200,255,.6) 0%,rgba(50,130,255,.36) 34%,rgba(30,90,230,.14) 55%,transparent 70%);
+  animation:spGlow 2.4s ease-in-out infinite;
+}
+.sp-logo::after{
+  width:210px; height:210px; margin:-105px 0 0 -105px; z-index:0;
+  border:2px solid rgba(160,225,255,.5); box-shadow:0 0 26px 4px rgba(90,190,255,.55),inset 0 0 26px 2px rgba(120,200,255,.4);
+  animation:spGlow 2.4s ease-in-out infinite reverse;
+}
+.sp-logo img{position:relative; z-index:1; width:150px; height:150px; display:block; animation:spPop .7s ease-out both;}
+@keyframes spGlow{0%,100%{opacity:.7; transform:scale(.94);}50%{opacity:1; transform:scale(1.06);}}
 @keyframes spPop{from{opacity:0; transform:scale(.8);}to{opacity:1; transform:none;}}
 .sp-pct{
   position:absolute; left:0; right:0; bottom:-30px; text-align:center; font:800 .95rem/1 Consolas,'Courier New',monospace;
@@ -88,6 +98,8 @@
 @media (max-width:420px){
   .sp-core{width:236px; height:236px; margin-bottom:44px;}
   .sp-logo{width:150px; height:150px; margin:-75px 0 0 -75px;}
+  .sp-logo::before{width:280px; height:280px; margin:-140px 0 0 -140px;}
+  .sp-logo::after{width:180px; height:180px; margin:-90px 0 0 -90px;}
   .sp-logo img{width:128px; height:128px;}
   .sp-brand{font-size:1.4rem; letter-spacing:.16em;}
   .sp-tl{left:66px;} .sp-tr{right:66px;}
@@ -100,5 +112,5 @@
 }
 @media (prefers-reduced-motion:reduce){
   .sp-ring-a,.sp-ring-b,.sp-o1,.sp-o2{animation:none;}
-  .sp-logo img{animation:none;}
+  .sp-logo img,.sp-logo::before,.sp-logo::after{animation:none;}
 }
