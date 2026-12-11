@@ -67,6 +67,7 @@ window.addEventListener("appinstalled", function () { window.__pwaDeferred = nul
 <!-- ============ SPLASH 2026 (4 detik) ============ -->
 <div id="spl" class="sp" role="status" aria-label="Memuat situs">
   <span class="sp-grid" aria-hidden="true"></span>
+  <span class="sp-c sp-c1" aria-hidden="true"></span><span class="sp-c sp-c2" aria-hidden="true"></span><span class="sp-c sp-c3" aria-hidden="true"></span><span class="sp-c sp-c4" aria-hidden="true"></span>
   <span class="sp-tl" aria-hidden="true">SYS<i>://</i>DMS-PRG</span>
   <span class="sp-tr" aria-hidden="true">v.07 <i>&bull;</i> 2026</span>
   <div class="sp-core">
@@ -75,10 +76,12 @@ window.addEventListener("appinstalled", function () { window.__pwaDeferred = nul
       <circle class="sp-track" cx="136" cy="136" r="118"/>
       <circle class="sp-arc" cx="136" cy="136" r="118" transform="rotate(-90 136 136)"/>
     </svg>
-    <div class="sp-ring sp-ring-a"><svg viewBox="0 0 272 272" aria-hidden="true"><circle class="sp-tick" cx="136" cy="136" r="130" stroke-dasharray="1.5 26"/></svg></div>
-    <div class="sp-ring sp-ring-b"><svg viewBox="0 0 272 272" aria-hidden="true"><circle class="sp-dash" cx="136" cy="136" r="100"/></svg></div>
-    <div class="sp-orbit sp-o1"><b></b></div>
-    <div class="sp-orbit sp-o2"><b></b></div>
+    <div class="sp-ring"><svg viewBox="0 0 272 272" aria-hidden="true">
+      <circle class="sp-tick" cx="136" cy="136" r="130" stroke-dasharray="1.5 26"/>
+      <circle class="sp-dash" cx="136" cy="136" r="100"/>
+      <circle cx="136" cy="6" r="10" fill="rgba(34,211,238,.28)"/><circle cx="136" cy="6" r="4.5" fill="#7FE3FF"/>
+      <circle cx="136" cy="266" r="8" fill="rgba(129,140,248,.28)"/><circle cx="136" cy="266" r="3.5" fill="#A5B4FF"/>
+    </svg></div>
     <div class="sp-logo"><img src="assets/icons/logo-dms-splash.webp" alt=""></div>
     <div class="sp-pct" id="spPct">0<em>%</em></div>
   </div>
@@ -88,6 +91,7 @@ window.addEventListener("appinstalled", function () { window.__pwaDeferred = nul
     <li>Inisialisasi sistem</li><li>Database DMS</li><li>Modul materi</li><li>Mode offline</li>
   </ul>
   <div class="sp-bar"><i></i></div>
+  <p class="sp-log" id="spLog" aria-hidden="true">&rsaquo; menyiapkan sistem</p>
   <p class="sp-foot"><span class="sp-net" id="spNet">&#9679; Online</span>Sistem Developer <b>benyoriki.com</b></p>
 </div>
 <script src="splash.js"></script>

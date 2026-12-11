@@ -1,6 +1,9 @@
 /* ==========================================================================
-   SPLASH 2026 "Boot Sequence" — 4 detik, ringan (hanya transform/opacity,
-   tanpa blur/filter). Aman untuk Windows 7 / Chrome 109.
+   SPLASH 2027 "Boot Sequence Lite" — 4 detik. Dirancang untuk PC lama (Windows 7 /
+   Chrome 109 tanpa GPU): hanya 2 lapisan bergerak (cincin berputar + denyut
+   cincin logo), tanpa blur/filter/bayangan besar, transisi keluar hanya opacity.
+   Bila perangkat terdeteksi lambat, splash.js menambah kelas .sp-lite yang
+   menghentikan semua gerakan (tampilan tetap sama, hanya diam).
    ========================================================================== */
 .sp{
   position:fixed; left:0; top:0; right:0; bottom:0; z-index:9999; overflow:hidden;
@@ -11,19 +14,21 @@
     radial-gradient(760px 560px at 50% 38%,rgba(40,125,255,.62),transparent 72%),
     radial-gradient(420px 300px at 85% 100%,rgba(34,211,238,.16),transparent 70%),
     linear-gradient(180deg,#061433 0%,#030A1C 60%,#02060F 100%);
-  transition:opacity .35s ease,transform .35s ease;
+  transition:opacity .3s ease;
 }
-.sp.sp-out{opacity:0; transform:scale(1.04); pointer-events:none;}
+.sp.sp-out{opacity:0; pointer-events:none;}
 /* grid statis */
 .sp-grid{
   position:absolute; left:0; top:0; right:0; bottom:0; opacity:.5; pointer-events:none;
   background-image:linear-gradient(rgba(120,180,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,255,.07) 1px,transparent 1px);
   background-size:44px 44px; background-position:center center;
 }
-/* sudut HUD */
-.sp::before,.sp::after{content:""; position:absolute; width:44px; height:44px; pointer-events:none; opacity:.85;}
-.sp::before{left:16px; top:16px; border-left:2px solid #22D3EE; border-top:2px solid #22D3EE; border-top-left-radius:12px;}
-.sp::after{right:16px; bottom:16px; border-right:2px solid #22D3EE; border-bottom:2px solid #22D3EE; border-bottom-right-radius:12px;}
+/* sudut HUD (statis) */
+.sp-c{position:absolute; width:44px; height:44px; pointer-events:none; opacity:.85;}
+.sp-c1{left:16px; top:16px; border-left:2px solid #22D3EE; border-top:2px solid #22D3EE; border-top-left-radius:12px;}
+.sp-c2{right:16px; top:16px; border-right:2px solid rgba(34,211,238,.4); border-top:2px solid rgba(34,211,238,.4); border-top-right-radius:12px;}
+.sp-c3{left:16px; bottom:16px; border-left:2px solid rgba(34,211,238,.4); border-bottom:2px solid rgba(34,211,238,.4); border-bottom-left-radius:12px;}
+.sp-c4{right:16px; bottom:16px; border-right:2px solid #22D3EE; border-bottom:2px solid #22D3EE; border-bottom-right-radius:12px;}
 .sp-tl,.sp-tr{position:absolute; top:24px; font:700 .66rem/1 Consolas,'Courier New',monospace; letter-spacing:.14em; color:rgba(150,200,255,.7); text-transform:uppercase;}
 .sp-tl{left:72px;} .sp-tr{right:72px;}
 .sp-tl i,.sp-tr i{font-style:normal; color:#22D3EE;}
@@ -32,45 +37,37 @@
 .sp-core svg,.sp-ring{position:absolute; left:0; top:0; width:100%; height:100%;}
 .sp-track{fill:none; stroke:rgba(120,180,255,.16); stroke-width:3;}
 .sp-arc{fill:none; stroke:url(#spg); stroke-width:5; stroke-linecap:round;}
-.sp-ring-a{animation:spRot 22s linear infinite;}
-.sp-ring-b{animation:spRot 9s linear infinite reverse;}
+.sp-ring{animation:spRot 14s linear infinite;}
 .sp-tick{fill:none; stroke:rgba(150,210,255,.55); stroke-width:6;}
 .sp-dash{fill:none; stroke:rgba(34,211,238,.35); stroke-width:1.2; stroke-dasharray:3 7;}
-.sp-orbit{position:absolute; left:0; top:0; width:100%; height:100%;}
-.sp-orbit b{position:absolute; left:50%; top:-1px; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:#7FE3FF; box-shadow:0 0 12px 2px rgba(34,211,238,.9);}
-.sp-o1{animation:spRot 2.6s linear infinite;}
-.sp-o2{width:86%; height:86%; left:7%; top:7%; animation:spRot 4.4s linear infinite reverse;}
-.sp-o2 b{width:6px; height:6px; margin-left:-3px; background:#A5B4FF; box-shadow:0 0 10px 2px rgba(129,140,248,.9);}
 @keyframes spRot{to{transform:rotate(360deg);}}
 
 .sp-logo{
   position:absolute; left:50%; top:50%; width:176px; height:176px; margin:-88px 0 0 -88px; border-radius:50%;
   background:radial-gradient(circle,rgba(205,240,255,.95) 0%,rgba(110,190,255,.85) 26%,rgba(40,120,255,.65) 50%,rgba(20,70,190,.32) 68%,transparent 74%);
-  box-shadow:0 0 38px 10px rgba(70,160,255,.75),0 0 90px 30px rgba(34,140,255,.45),0 0 170px 60px rgba(34,211,238,.22);
+  box-shadow:0 0 34px 8px rgba(70,160,255,.6);
   display:flex; align-items:center; justify-content:center;
 }
-/* halo besar berdenyut di belakang logo (transform + opacity saja) */
+/* halo besar STATIS (gradien, tanpa blur) + cincin tipis berdenyut (opacity saja) */
 .sp-logo::before,.sp-logo::after{content:""; position:absolute; left:50%; top:50%; border-radius:50%; pointer-events:none;}
 .sp-logo::before{
   width:330px; height:330px; margin:-165px 0 0 -165px; z-index:-1;
-  background:radial-gradient(circle,rgba(120,200,255,.6) 0%,rgba(50,130,255,.36) 34%,rgba(30,90,230,.14) 55%,transparent 70%);
-  animation:spGlow 2.4s ease-in-out infinite;
+  background:radial-gradient(circle,rgba(120,200,255,.55) 0%,rgba(50,130,255,.32) 34%,rgba(30,90,230,.12) 55%,transparent 70%);
 }
 .sp-logo::after{
   width:210px; height:210px; margin:-105px 0 0 -105px; z-index:0;
-  border:2px solid rgba(160,225,255,.5); box-shadow:0 0 26px 4px rgba(90,190,255,.55),inset 0 0 26px 2px rgba(120,200,255,.4);
-  animation:spGlow 2.4s ease-in-out infinite reverse;
+  border:2px solid rgba(160,225,255,.5); box-shadow:0 0 14px 2px rgba(90,190,255,.45);
+  animation:spGlow 2.4s ease-in-out infinite;
 }
-.sp-logo img{position:relative; z-index:1; width:150px; height:150px; display:block; animation:spPop .7s ease-out both;}
-@keyframes spGlow{0%,100%{opacity:.7; transform:scale(.94);}50%{opacity:1; transform:scale(1.06);}}
-@keyframes spPop{from{opacity:0; transform:scale(.8);}to{opacity:1; transform:none;}}
+.sp-logo img{position:relative; z-index:1; width:150px; height:150px; display:block;}
+@keyframes spGlow{0%,100%{opacity:.45;}50%{opacity:1;}}
 .sp-pct{
   position:absolute; left:0; right:0; bottom:-30px; text-align:center; font:800 .95rem/1 Consolas,'Courier New',monospace;
   letter-spacing:.08em; color:#fff;
 }
 .sp-pct em{font-style:normal; color:#7FE3FF; font-size:.7rem; margin-left:2px;}
 
-.sp-brand{margin:0 0 6px; font:800 1.7rem/1.1 'Sora','Plus Jakarta Sans',sans-serif; letter-spacing:.2em; color:#fff; text-shadow:0 0 22px rgba(34,211,238,.45);}
+.sp-brand{margin:0 0 6px; font:800 1.7rem/1.1 'Sora','Plus Jakarta Sans',sans-serif; letter-spacing:.2em; color:#fff; }
 .sp-tag{margin:0 18px 20px; max-width:340px; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:#8FB4EA; line-height:1.6;}
 
 .sp-steps{list-style:none; margin:0 0 18px; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; text-align:left;}
@@ -87,8 +84,9 @@
 .sp-steps li.done{color:#fff; border-color:rgba(34,211,238,.35); background:rgba(34,211,238,.08);}
 .sp-steps li.done::before{border-color:#22D3EE; background:#22D3EE; box-shadow:0 0 8px rgba(34,211,238,.8);}
 
-.sp-bar{width:280px; max-width:78vw; height:5px; border-radius:5px; background:rgba(255,255,255,.1); overflow:hidden; margin-bottom:20px;}
-.sp-bar i{display:block; width:100%; height:100%; border-radius:5px; transform-origin:0 50%; transform:scaleX(0); background:linear-gradient(90deg,#1F6BFF,#22D3EE,#8F7BFF); box-shadow:0 0 12px rgba(34,211,238,.8);}
+.sp-bar{width:280px; max-width:78vw; height:5px; border-radius:5px; background:rgba(255,255,255,.1); overflow:hidden; margin-bottom:12px;}
+.sp-log{margin:0 0 22px; height:14px; font:600 .66rem/14px Consolas,'Courier New',monospace; letter-spacing:.08em; color:#7FE3FF; opacity:.85;}
+.sp-bar i{display:block; width:100%; height:100%; border-radius:5px; transform-origin:0 50%; transform:scaleX(0); background:linear-gradient(90deg,#1F6BFF,#22D3EE,#8F7BFF);}
 
 .sp-foot{position:absolute; left:0; right:0; bottom:26px; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:rgba(180,210,255,.6);}
 .sp-foot b{color:#7FE3FF; font-weight:700;}
@@ -111,6 +109,8 @@
   .sp-steps{display:none;}
 }
 @media (prefers-reduced-motion:reduce){
-  .sp-ring-a,.sp-ring-b,.sp-o1,.sp-o2{animation:none;}
-  .sp-logo img,.sp-logo::before,.sp-logo::after{animation:none;}
+  .sp-ring,.sp-logo::after{animation:none;}
 }
+/* perangkat lambat: semua gerakan berhenti, tampilan tetap sama */
+.sp-lite .sp-ring,.sp-lite .sp-logo::after{animation:none;}
+.sp-lite .sp-logo::after{opacity:.8;}
