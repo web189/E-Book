@@ -45,10 +45,14 @@
 
 .sp-logo{
   position:absolute; left:50%; top:50%; width:176px; height:176px; margin:-88px 0 0 -88px; border-radius:50%;
-  background:radial-gradient(circle,rgba(70,150,255,.42) 0%,rgba(20,60,140,.3) 55%,transparent 72%);
+  background:radial-gradient(circle,rgba(205,232,255,.95) 0%,rgba(120,185,255,.78) 38%,rgba(50,120,235,.5) 62%,rgba(31,107,255,0) 74%);
   display:flex; align-items:center; justify-content:center;
 }
 .sp-logo img{width:150px; height:150px; display:block; animation:spPop .7s ease-out both;}
+/* halo terang di belakang logo (gradasi), ringan: hanya gradient, tanpa blur */
+.sp-logo::before{content:""; position:absolute; left:50%; top:50%; width:250%; height:250%; margin:-125% 0 0 -125%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle,rgba(110,185,255,.55) 0%,rgba(60,130,255,.28) 30%,rgba(31,107,255,.1) 50%,transparent 66%);}
+.sp-logo img{position:relative; z-index:1; filter:none;}
 @keyframes spPop{from{opacity:0; transform:scale(.8);}to{opacity:1; transform:none;}}
 .sp-pct{
   position:absolute; left:0; right:0; bottom:-30px; text-align:center; font:800 .95rem/1 Consolas,'Courier New',monospace;
